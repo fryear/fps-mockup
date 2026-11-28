@@ -132,18 +132,18 @@ function computeReadiness(input) {
   const freeComplete = freeAnswered === freeRequired.length;
   const followComplete = followAnswered === followRequired.length && softwareAnswered;
   const areas = AREAS.map((area) => {
+    const answeredHere = area.questions.filter((id) => scores[id] != null && !(id === 'q5' && !leaseDetailApplies));
+    const started = answeredHere.length > 0 || (area.id === 'lease' && occupancyAnswered);
     if (area.id === 'lease' && ownsBuilding) {
-      return { id: area.id, label: area.label, later: Boolean(area.later), score: 100, complete: true };
+      return { id: area.id, label: area.label, later: Boolean(area.later), started: true, score: 100, complete: true };
     }
     const required = area.questions.filter((id) => !OPTIONAL_QUESTIONS.has(id) && !(id === 'q5' && !leaseDetailApplies));
     const areaComplete = required.every((id) => scores[id] != null);
-    if (!areaComplete) return { id: area.id, label: area.label, later: Boolean(area.later), score: null, complete: false };
-    const values = area.questions
-      .filter((id) => scores[id] != null && !(id === 'q5' && !leaseDetailApplies))
-      .map((id) => scores[id]);
-    if (!values.length) return { id: area.id, label: area.label, later: Boolean(area.later), score: null, complete: false };
+    if (!areaComplete) return { id: area.id, label: area.label, later: Boolean(area.later), started, score: null, complete: false };
+    const values = answeredHere.map((id) => scores[id]);
+    if (!values.length) return { id: area.id, label: area.label, later: Boolean(area.later), started, score: null, complete: false };
     const average = values.reduce((sum, value) => sum + value, 0) / values.length;
-    return { id: area.id, label: area.label, later: Boolean(area.later), score: (average / 2) * 100, complete: true };
+    return { id: area.id, label: area.label, later: Boolean(area.later), started: true, score: (average / 2) * 100, complete: true };
   });
 
   const complete = freeComplete && followComplete;
@@ -338,6 +338,44 @@ if (scorecard) {
     dl.append(wrap);
   }
 
+  function scoreSoFar(result, prepOpen) {
+    const done = result.areas.filter((area) => area.complete && area.score != null && !(area.later && !prepOpen));
+    const weight = done.reduce((sum, area) => sum + SCORE_WEIGHTS[area.id], 0);
+    if (!weight) return null;
+    return Math.round(done.reduce((sum, area) => sum + area.score * SCORE_WEIGHTS[area.id], 0) / weight);
+  }
+
+  function updateLiveProgress(result, model, prepOpen, freeDisplayTotal) {
+    const count = document.querySelector('#fps-live-count');
+    const score = document.querySelector('#fps-live-score');
+    const bar = document.querySelector('#fps-live-bar');
+    const list = document.querySelector('#fps-live-areas');
+    if (!count || !score || !bar || !list) return;
+    const followDone = result.followAnswered + (model.software ? 1 : 0);
+    const followSteps = result.followTotal + 1;
+    const answered = prepOpen ? result.freeAnswered + followDone : result.freeAnswered;
+    const total = prepOpen ? freeDisplayTotal + followSteps : freeDisplayTotal;
+    count.textContent = `${answered} of ${total}`;
+    bar.style.width = `${total ? Math.round((answered / total) * 100) : 0}%`;
+    const running = result.complete ? result.overall : scoreSoFar(result, prepOpen);
+    score.innerHTML = result.complete
+      ? `Overall <strong>${running == null ? '—' : running}</strong>`
+      : `Score so far <strong>${running == null ? '—' : running}</strong>`;
+    list.replaceChildren();
+    result.areas.forEach((area) => {
+      const li = document.createElement('li');
+      const name = document.createElement('span');
+      name.textContent = area.label;
+      const value = document.createElement('b');
+      if (area.later && !prepOpen) value.textContent = 'Not scored yet';
+      else if (area.complete && area.score != null) value.textContent = String(area.score);
+      else if (area.started) value.textContent = 'In progress';
+      else value.textContent = '—';
+      li.append(name, value);
+      list.append(li);
+    });
+  }
+
   function render() {
     const model = currentInput();
     const result = computeReadiness(model);
@@ -524,6 +562,7 @@ if (scorecard) {
       ? `You entered ${zipValue}. This mockup does not look up that ZIP, and it is not sent.`
       : 'ZIP is optional. This page does not look it up or send it.';
 
+    updateLiveProgress(result, model, prepOpen, freeDisplayTotal);
     const prep = document.querySelector('#call-prep');
     if (prep) prep.hidden = !prepOpen;
     if (prepOpen && result.complete && gate.ok && window.fpsUpdateScorecard) {
