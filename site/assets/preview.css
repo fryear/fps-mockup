@@ -83,7 +83,8 @@ main.fps-page.fps-score { display: block; }
 .fps-score a.button-outline, .fps-score button.button-outline { background:#fff; color:#141B38; border:1px solid #141B38; }
 .fps-score .compare-actions { display:flex; flex-wrap:wrap; gap:10px; }
 .fps-score .compare-actions .button { flex:1 1 220px; }
-.fps-score .area-row { display:grid; grid-template-columns:minmax(120px, 190px) 1fr 36px; gap:8px; align-items:center; margin:8px 0; }
+.fps-score .area-row { display:grid; grid-template-columns:minmax(120px, 190px) 1fr auto; gap:8px; align-items:center; margin:8px 0; }
+.fps-score .area-row strong { min-width:36px; text-align:right; }
 .fps-score .area-track { height:8px; background:#e6eef5; border-radius:99px; overflow:hidden; }
 .fps-score .area-track span { display:block; height:100%; background:#3A8EC5; width:0; }
 .fps-score .area-track span.is-low { background:#d7a95c; }

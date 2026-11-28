@@ -99,7 +99,7 @@
       if (!name || !figure) return;
       var label = name.textContent.trim();
       var value = figure.textContent.trim();
-      if (label && value && value !== '—') payload[label] = value;
+      if (label && value && value !== '—' && value !== 'Not scored yet') payload[label] = value;
     });
     add(payload, 'county', fieldValue(form, 'county'));
     add(payload, 'yearsToSale', fieldValue(form, 'years'));
@@ -163,6 +163,15 @@
     payload.action = 'book';
     send(payload);
   }
+
+  // Same submission id as Book, so the extra answers update that row. This does not send an email.
+  window.fpsUpdateScorecard = function () {
+    var form = document.getElementById('results-email');
+    if (!form || !gateOk()) return;
+    var payload = scorecardPayload(form);
+    payload.action = 'update';
+    send(payload);
+  };
 
   function boot() {
     document.querySelectorAll('form[data-fps-sheet]').forEach(function (form) {

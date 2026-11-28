@@ -981,6 +981,9 @@ body.admin-bar header.site-header {
           <fieldset class="question-card"><div class="question-head"><span class="q-number">9</span><h2>Are your core systems and reports consistent and easy for a buyer to review?</h2></div><div class="options"><div class="option"><input type="radio" id="q8a" name="q8" value="2"><label for="q8a">Yes, reliable reporting</label></div><div class="option"><input type="radio" id="q8b" name="q8" value="1"><label for="q8b">Some manual work</label></div><div class="option"><input type="radio" id="q8c" name="q8" value="0"><label for="q8c">Difficult to assemble</label></div></div></fieldset>
           <fieldset class="question-card"><div class="question-head"><span class="q-number">10</span><h2>Have you compared private-sale, DSO affiliation, and recap options?</h2></div><div class="options"><div class="option"><input type="radio" id="q9a" name="q9" value="2"><label for="q9a">Yes, with clear criteria</label></div><div class="option"><input type="radio" id="q9b" name="q9" value="1"><label for="q9b">Initial exploration only</label></div><div class="option"><input type="radio" id="q9c" name="q9" value="0"><label for="q9c">Not yet</label></div></div></fieldset>
           <fieldset class="question-card"><div class="question-head"><span class="q-number">11</span><h2>Do you have a written transition plan and a target timeline?</h2></div><div class="options"><div class="option"><input type="radio" id="q10a" name="q10" value="2"><label for="q10a">Yes, both are defined</label></div><div class="option"><input type="radio" id="q10b" name="q10" value="1"><label for="q10b">Timeline, but limited plan</label></div><div class="option"><input type="radio" id="q10c" name="q10" value="0"><label for="q10c">Neither is defined</label></div></div></fieldset>
+          <div id="call-prep" hidden>
+            <h2>Help us prepare for your call</h2>
+            <p class="small">Answer these so we can prepare. The last question is optional. Finishing them updates the same record. It does not send an email.</p>
           <fieldset class="question-card" id="ai-visibility">
             <div class="eyebrow">Sixth area</div>
             <h2>AI and online visibility</h2>
@@ -1041,6 +1044,7 @@ body.admin-bar header.site-header {
             <p class="small">Optional. It counts if you answer it. The score does not wait on it.</p>
             <div class="options"><div class="option"><input type="radio" id="q19a" name="q19" value="2"><label for="q19a">Yes. All three were done in the last 12 months</label></div><div class="option"><input type="radio" id="q19b" name="q19" value="1"><label for="q19b">Some of it, or we are not sure it is current</label></div><div class="option"><input type="radio" id="q19c" name="q19" value="0"><label for="q19c">No, or not in the last 12 months</label></div></div>
           </fieldset>
+          </div>
         </form>
 
         <div id="results" aria-live="polite"><p id="results-lock" class="band-line">Add your first name, last name, a valid email, and a valid cell phone to see your Seller Scorecard. Your details go only to Frye Practice Sales. We don't sell or share them.</p><div id="results-body" hidden>
@@ -1105,7 +1109,7 @@ body.admin-bar header.site-header {
               <div>
                 <h3>Free</h3>
                 <ul>
-                  <li>Area scores and an overall band</li>
+                  <li>Five area scores, ranked gaps, and a planning window</li>
                   <li>Prioritized actions</li>
                   <li>A readiness window</li>
                   <li>A printable summary</li>
@@ -1128,7 +1132,7 @@ body.admin-bar header.site-header {
               <a class="button" href="https://calendar.app.google/nm1B6wUECfpZQ2C9A" target="_blank" rel="noopener">Book a free 20-minute call</a>
               <a class="button button-outline" href="#results-email">Email me my Seller Scorecard</a>
             </div>
-            <p class="fps-book-note">Pick a time that works. Times shown in your time zone. When you click Book, your Scorecard answers and contact details are sent to Frye Practice Sales so we can prepare for the call. Please use the same email on the booking page.</p>
+            <p class="fps-book-note">Pick a time that works. Times shown in your time zone. When you click Book, your Scorecard answers and contact details are sent to Frye Practice Sales. This page then asks the rest of the questions. Please use the same email on the booking page.</p>
             <p><a class="fps-book-alt" href="../contact/?topic=Advisory#contact-form">Prefer we reach out? Send a message</a></p>
             <form id="results-email" data-fps-sheet="scorecard" data-thanks="results-email-thanks" action="#" method="post" hidden>
               <h3>Email me my Seller Scorecard</h3>
@@ -1147,7 +1151,7 @@ body.admin-bar header.site-header {
             <p id="results-email-thanks" class="fps-thanks" hidden>Thanks. We have your results note.</p>
             <p class="form-note">The <a href="../sell-ready-advisory/#practice-assessment">Practice Assessment</a> is the paid next step. Andy does one review. For this pilot, the price is <span class="wip" id="wip-359" data-type="decision" data-owner="Andrew" data-item="Practice Assessment price" data-decision="Q1 pilot: do not show a public price. Confirm later.">Pilot, by conversation</span>. You get a value range, a readiness report with ranked gaps, and a buyer-ready document checklist. <a href="https://calendar.app.google/nm1B6wUECfpZQ2C9A" target="_blank" rel="noopener">Book a free 20-minute call</a>.</p>
             <div class="fps-org-split"><article><h3>Frye Practice Sales</h3><p>Ready to sell now? FP Sales lists and sells your practice.</p></article><article><h3>Frye Practice Advisory</h3><p>Not ready to sell yet, or looking to optimize your future sale? FP Advisory helps sellers increase their practice value.</p></article></div>
-            <p class="form-note">Book a free 20-minute call opens the scheduling page in a new tab and sends your Scorecard to Frye Practice Sales. Email me my Seller Scorecard stays on this page.</p>
+            <p class="form-note">Book a free 20-minute call opens scheduling in a new tab and sends your Scorecard. This page then asks the rest of the questions. Finishing them updates the same record. It does not send an email. Email me my Seller Scorecard stays on this page.</p>
           </article></div>
         </div>
       </div>

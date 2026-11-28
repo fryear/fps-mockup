@@ -15,14 +15,17 @@ const GOAL_WEIGHTS = {
 };
 const OPTIONAL_QUESTIONS = new Set(['q19']);
 const AREAS = [
-  { id: 'financial', label: 'Financial evidence', questions: ['q1', 'q2', 'q3'] },
-  { id: 'revenue', label: 'Revenue & payer durability', questions: ['q4'] },
+  { id: 'financial', label: 'Financial', questions: ['q1', 'q2', 'q3'] },
+  { id: 'revenue', label: 'Revenue & payer', questions: ['q4'] },
   { id: 'lease', label: 'Lease & premises', questions: ['q5'] },
   { id: 'team', label: 'Team & owner dependence', questions: ['q6', 'q7'] },
   { id: 'systems', label: 'Systems & transition', questions: ['q8', 'q9', 'q10'] },
-  { id: 'visibility', label: 'AI & online visibility', questions: ['q11', 'q12', 'q13'] },
-  { id: 'technology', label: 'Technology & data', questions: ['q14', 'q15', 'q17', 'q18', 'q19'] },
+  { id: 'visibility', label: 'AI & online visibility', questions: ['q11', 'q12', 'q13'], later: true },
+  { id: 'technology', label: 'Technology & data', questions: ['q14', 'q15', 'q17', 'q18', 'q19'], later: true },
 ];
+const FREE_QUESTIONS = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'q10'];
+const FOLLOW_QUESTIONS = ['q11', 'q12', 'q13', 'q14', 'q15', 'q17', 'q18', 'q19'];
+const FOLLOW_KEY = 'fpsScorecardFollowup';
 const ACTION_DEFS = {
   q1: { area: 'financial', order: 1, title: 'Get three years of statements and tax returns, and reconcile collections.', who: 'CPA', doneWhen: 'Three years of statements and returns are in one place, and collections reconcile.', windowLabel: '30–60 days', estimate: 'about 1–2 months', days: 60 },
   q2: { area: 'financial', order: 2, title: 'List owner and one-time expenses with receipts, and include market pay for a replacement clinician.', who: 'Owner + CPA', doneWhen: 'Owner and one-time costs are listed with receipts, including market replacement-clinician pay.', windowLabel: '2–4 weeks', estimate: 'about 2–4 weeks', days: 28 },
@@ -111,30 +114,39 @@ function computeReadiness(input) {
   const occupancy = input.occupancy || '';
   const leaseDetailApplies = occupancy === 'lease' || occupancy === 'unsure';
   const ownsBuilding = occupancy === 'own';
-  const requiredIds = Object.keys(ACTION_DEFS).filter((id) => {
+  const questionRequired = (id) => {
     if (OPTIONAL_QUESTIONS.has(id)) return false;
     if (id === 'q5' && !leaseDetailApplies) return false;
     return true;
-  });
-  requiredIds.push('occupancy');
+  };
+  const freeRequired = FREE_QUESTIONS.filter(questionRequired);
+  freeRequired.push('occupancy');
+  const followRequired = FOLLOW_QUESTIONS.filter(questionRequired);
   const occupancyAnswered = occupancy === 'own' || occupancy === 'lease' || occupancy === 'unsure';
-  const requiredAnswered = requiredIds.filter((id) => (id === 'occupancy' ? occupancyAnswered : scores[id] != null)).length;
+  const isAnswered = (id) => (id === 'occupancy' ? occupancyAnswered : scores[id] != null);
+  const freeAnswered = freeRequired.filter(isAnswered).length;
+  const followAnswered = followRequired.filter(isAnswered).length;
+  const softwareAnswered = Boolean(input.software);
+  const requiredIds = freeRequired.concat(followRequired);
+  const requiredAnswered = freeAnswered + followAnswered;
+  const freeComplete = freeAnswered === freeRequired.length;
+  const followComplete = followAnswered === followRequired.length && softwareAnswered;
   const areas = AREAS.map((area) => {
     if (area.id === 'lease' && ownsBuilding) {
-      return { id: area.id, label: area.label, score: 100, complete: true };
+      return { id: area.id, label: area.label, later: Boolean(area.later), score: 100, complete: true };
     }
     const required = area.questions.filter((id) => !OPTIONAL_QUESTIONS.has(id) && !(id === 'q5' && !leaseDetailApplies));
-    const complete = required.every((id) => scores[id] != null);
-    if (!complete) return { id: area.id, label: area.label, score: null, complete: false };
+    const areaComplete = required.every((id) => scores[id] != null);
+    if (!areaComplete) return { id: area.id, label: area.label, later: Boolean(area.later), score: null, complete: false };
     const values = area.questions
       .filter((id) => scores[id] != null && !(id === 'q5' && !leaseDetailApplies))
       .map((id) => scores[id]);
-    if (!values.length) return { id: area.id, label: area.label, score: null, complete: false };
+    if (!values.length) return { id: area.id, label: area.label, later: Boolean(area.later), score: null, complete: false };
     const average = values.reduce((sum, value) => sum + value, 0) / values.length;
-    return { id: area.id, label: area.label, score: (average / 2) * 100, complete: true };
+    return { id: area.id, label: area.label, later: Boolean(area.later), score: (average / 2) * 100, complete: true };
   });
 
-  const complete = requiredAnswered === requiredIds.length;
+  const complete = freeComplete && followComplete;
   let overall = null;
   let band = null;
   if (complete) {
@@ -166,8 +178,9 @@ function computeReadiness(input) {
     };
   });
 
-  const lease = weak.find((item) => item.id === 'q5') || null;
-  const rest = weak.filter((item) => item.id !== 'q5');
+  const visibleWeak = complete ? weak : weak.filter((item) => !AREAS.find((area) => area.id === item.area && area.later));
+  const lease = visibleWeak.find((item) => item.id === 'q5') || null;
+  const rest = visibleWeak.filter((item) => item.id !== 'q5');
   rest.sort((a, b) => {
     if (a.score !== b.score) return a.score - b.score;
     const weightA = goalWeights ? goalWeights[a.area] : 0;
@@ -216,6 +229,12 @@ function computeReadiness(input) {
     answeredCount,
     requiredAnswered,
     requiredTotal: requiredIds.length,
+    freeAnswered,
+    freeTotal: freeRequired.length,
+    followAnswered,
+    followTotal: followRequired.length,
+    freeComplete,
+    followComplete,
     complete,
     techNeedsWork,
     techNote: TECH_NOTE,
@@ -291,7 +310,18 @@ if (scorecard) {
       state: practiceState ? practiceState.value : '',
       collections: collections ? collections.value : '',
       occupancy: (scorecard.querySelector('input[name="occupancy"]:checked') || {}).value || '',
+      software: (document.querySelector('#practice-software') || {}).value || '',
     };
+  }
+
+  function followupOpen() {
+    try { return sessionStorage.getItem(FOLLOW_KEY) === '1'; } catch (e) { return false; }
+  }
+
+  function openFollowup() {
+    try { sessionStorage.setItem(FOLLOW_KEY, '1'); } catch (e) {}
+    const prep = document.querySelector('#call-prep');
+    if (prep) prep.hidden = false;
   }
 
   function syncGoal(source, target) {
@@ -311,16 +341,24 @@ if (scorecard) {
   function render() {
     const model = currentInput();
     const result = computeReadiness(model);
-    const displayTotal = result.ownsBuilding || result.occupancy === 'lease' || result.occupancy === 'unsure'
-      ? result.requiredTotal
-      : result.requiredTotal + 1;
+    const prepOpen = followupOpen();
+    const freeDisplayTotal = result.ownsBuilding || result.occupancy === 'lease' || result.occupancy === 'unsure'
+      ? result.freeTotal
+      : result.freeTotal + 1;
     const gate = readContactGate();
-    progress.textContent = `${result.requiredAnswered} of ${displayTotal} answered`;
+    if (prepOpen && result.freeComplete) {
+      const followDone = result.followAnswered + (model.software ? 1 : 0);
+      const followSteps = result.followTotal + 1;
+      progress.textContent = result.complete
+        ? 'All seven areas scored'
+        : `${followDone} of ${followSteps} call questions answered`;
+    } else {
+      progress.textContent = `${result.freeAnswered} of ${freeDisplayTotal} answered`;
+    }
     const showScore = gate.ok && result.complete;
     ring.style.setProperty('--score', showScore ? result.overall : 0);
     valueEl.textContent = showScore ? String(result.overall) : '—';
 
-    const remaining = displayTotal - result.requiredAnswered;
     if (gateError) {
       const showError = contactGate && contactGate.dataset.touched === 'yes' && !gate.ok;
       gateError.hidden = !showError;
@@ -333,13 +371,21 @@ if (scorecard) {
       copy.textContent = 'First name, last name, a valid email, and a valid cell phone are required before your Seller Scorecard is shown. Your details go only to Frye Practice Sales.';
       link.textContent = 'Add your details';
       link.href = '#contact-gate';
-    } else if (!result.complete) {
-      title.textContent = result.requiredAnswered ? 'Your picture is taking shape' : 'Start with your goal';
-      copy.textContent = result.requiredAnswered
-        ? `Answer ${remaining} more question${remaining === 1 ? '' : 's'} for the overall score.`
-        : 'Your score, actions, and planning window will appear as you answer. Nothing is stored or sent.';
+    } else if (!result.freeComplete) {
+      const freeRemaining = freeDisplayTotal - result.freeAnswered;
+      title.textContent = result.freeAnswered ? 'Your picture is taking shape' : 'Start with your goal';
+      copy.textContent = result.freeAnswered
+        ? `Answer ${freeRemaining} more question${freeRemaining === 1 ? '' : 's'} for your free result.`
+        : 'Your five area scores, actions, and planning window will appear as you answer. Nothing is stored or sent.';
       link.textContent = 'Continue the questions';
       link.href = '#setup';
+    } else if (!result.complete) {
+      title.textContent = 'Five areas scored';
+      copy.textContent = prepOpen
+        ? 'Answer the rest under “Help us prepare for your call” to see all seven areas and one overall score.'
+        : 'AI and online visibility and technology and data are not scored yet. Book a free 20-minute call, then finish those questions for all seven areas and one overall score.';
+      link.textContent = prepOpen ? 'Finish the call questions' : 'Book a free 20-minute call';
+      link.href = prepOpen ? '#call-prep' : '#free-vs-paid';
     } else if (result.leaseIsWeakest) {
       title.textContent = 'Not ready to market: lease path unresolved';
       copy.textContent = `The score is ${result.overall}, in the ${result.band} band. The lease answer is still the weakest item.`;
@@ -376,7 +422,7 @@ if (scorecard) {
     }
     const emailCard = document.querySelector('#results-email');
     const emailThanks = document.querySelector('#results-email-thanks');
-    if (emailCard) emailCard.hidden = !gate.ok || !result.complete || (emailThanks && !emailThanks.hidden);
+    if (emailCard) emailCard.hidden = !gate.ok || !result.freeComplete || (emailThanks && !emailThanks.hidden);
     const resultsName = document.querySelector('#results-name');
     const resultsEmail = document.querySelector('#results-email-input');
     const resultsPhone = document.querySelector('#results-phone');
@@ -385,10 +431,12 @@ if (scorecard) {
     if (resultsPhone && gate.phone) resultsPhone.value = gate.phone;
     leaseLine.hidden = !result.leaseIsWeakest;
     if (techNote) {
-      techNote.hidden = !result.techNeedsWork;
+      techNote.hidden = !result.complete || !result.techNeedsWork;
       techNote.textContent = result.techNote;
     }
-    bandLine.textContent = result.complete ? `Overall ${result.overall} · ${result.band}` : 'Overall score appears after every question is answered.';
+    bandLine.textContent = result.complete
+      ? `Overall ${result.overall} · ${result.band}`
+      : 'Overall score appears after all seven areas are complete.';
 
     areaBars.replaceChildren();
     result.areas.forEach((area) => {
@@ -407,7 +455,9 @@ if (scorecard) {
       }
       track.append(fill);
       const figure = document.createElement('strong');
-      figure.textContent = area.score == null ? '—' : String(area.score);
+      const holdLater = area.later && !result.complete;
+      figure.textContent = holdLater ? 'Not scored yet' : (area.score == null ? '—' : String(area.score));
+      if (holdLater) fill.style.width = '0%';
       row.append(name, track, figure);
       areaBars.append(row);
     });
@@ -473,6 +523,21 @@ if (scorecard) {
     zipNote.textContent = zipValue
       ? `You entered ${zipValue}. This mockup does not look up that ZIP, and it is not sent.`
       : 'ZIP is optional. This page does not look it up or send it.';
+
+    const prep = document.querySelector('#call-prep');
+    if (prep) prep.hidden = !prepOpen;
+    if (prepOpen && result.complete && gate.ok && window.fpsUpdateScorecard) {
+      const key = JSON.stringify({
+        answers: model.answers,
+        occupancy: model.occupancy,
+        software: model.software,
+        goal: model.goal,
+      });
+      if (key !== render.lastUpdateKey) {
+        render.lastUpdateKey = key;
+        window.fpsUpdateScorecard();
+      }
+    }
   }
 
   scorecard.addEventListener('change', (event) => {
@@ -500,6 +565,8 @@ if (scorecard) {
     resetButton.addEventListener('click', () => {
       scorecard.reset();
       if (window.fpsNewScorecardId) window.fpsNewScorecardId();
+      try { sessionStorage.removeItem(FOLLOW_KEY); } catch (e) {}
+      render.lastUpdateKey = '';
       if (collections) collections.value = '';
       if (goalLive && goal) goalLive.value = goal.value;
       render();
@@ -507,6 +574,15 @@ if (scorecard) {
   }
   const printButton = document.querySelector('#print-scorecard');
   if (printButton) printButton.addEventListener('click', () => window.print());
+
+  document.querySelectorAll('#results a[href^="https://calendar.app.google/"]').forEach((link) => {
+    link.addEventListener('click', () => {
+      openFollowup();
+      render();
+      const prep = document.querySelector('#call-prep');
+      if (prep) prep.scrollIntoView({ block: 'start' });
+    });
+  });
 
   render();
 }
