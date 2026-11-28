@@ -52,7 +52,8 @@ main.fps-page.fps-score { display: block; }
 .site-header .site-navigation > ul.menu { flex-wrap: nowrap; }
 .site-header .site-navigation ul li ul.sub-menu > li { position: relative; }
 .site-header .site-navigation ul li ul.sub-menu li > ul.sub-menu { top: 0; left: 100%; }
-.fps-org-split { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:16px 0; }
+.fps-org-split { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:16px 0 28px; }
+.fps-page .fps-org-split { margin-bottom: 28px; }
 .fps-org-split article { background:#fff; border:1px solid #dce4ec; border-radius:12px; padding:14px 16px; }
 .fps-org-split h3 { margin:0 0 6px; font-size:1.15rem; color:#141B38; }
 .fps-org-split p { margin:0; color:#3D3D3D; font-size:15px; line-height:1.5; }
