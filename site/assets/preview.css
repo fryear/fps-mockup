@@ -26,6 +26,7 @@
 .fps-page h1, .fps-page h2, .fps-page h3 { color:#141B38; line-height:1.15; }
 .fps-page h1 { font-size:clamp(2rem, 4vw, 3.2rem); margin-top:0; }
 .fps-steps { display:grid; grid-template-columns:repeat(5, 1fr); gap:12px; margin:18px 0 28px; }
+.fps-steps:has(> .fps-step) { grid-template-columns:repeat(4, 1fr); }
 .fps-step, .fps-offer, .fps-card { background:#fff; border:1px solid #dce4ec; border-radius:12px; padding:16px; }
 .fps-step span { color:#3A8EC5; font-weight:700; font-size:12px; letter-spacing:.06em; }
 .fps-source { list-style:none; padding:0; margin:0 0 22px; }
@@ -97,7 +98,7 @@ main.fps-page.fps-score { display: block; }
 .fps-score .compare-grid ul { padding-left:18px; }
 .fps-score .value-figures { font-size:1.6rem; color:#141B38; font-weight:700; }
 @media (max-width: 900px) {
-  .fps-steps, .fps-offer, .fps-page > .fps-score, .fps-score, .fps-score .setup-grid, .fps-score .compare-grid, .fps-score .options { grid-template-columns: 1fr; }
+  .fps-steps, .fps-steps:has(> .fps-step), .fps-offer, .fps-page > .fps-score, .fps-score, .fps-score .setup-grid, .fps-score .compare-grid, .fps-score .options { grid-template-columns: 1fr; }
   .fps-page > .fps-score { display: flex; flex-direction: column; }
   .fps-score-main { order: 1; width: 100%; }
   .fps-score .score-panel { order: 2; position: static; width: 100%; }
