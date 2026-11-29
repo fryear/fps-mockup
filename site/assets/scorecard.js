@@ -249,20 +249,6 @@ function applyPracticeKind(kind) {
   return copy;
 }
 
-const COLLECTION_BANDS = {
-  '500k-1m': { low: 500000, high: 1000000 },
-  '1-2m': { low: 1000000, high: 2000000 },
-  '2-3m': { low: 2000000, high: 3000000 },
-  '3-4m': { low: 3000000, high: 4000000 },
-  '4-5m': { low: 4000000, high: 5000000 },
-  '5m-plus': { low: 5000000, high: null },
-};
-
-function parseCollections(raw) {
-  if (raw == null || raw === '') return null;
-  return COLLECTION_BANDS[raw] || null;
-}
-
 function validEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
@@ -439,29 +425,6 @@ function computeReadiness(input) {
     };
   }
 
-  const collectionBand = parseCollections(input.collections);
-  const missing = [];
-  if (input.practiceKindValue !== 'general-dentistry') missing.push('General dentistry selected');
-  if (input.practiceSites !== '1') missing.push('one location selected');
-  if (input.state !== 'AZ') missing.push('Arizona selected');
-  if (ownsBuilding) {
-    // An owned building is not a lease-term gap.
-  } else if (!leaseDetailApplies) missing.push('whether you own or lease the office');
-  else if (scores.q5 == null) missing.push('the lease question answered');
-  else if (scores.q5 < 2) missing.push('a lease a buyer can take over');
-  if (collectionBand == null) missing.push('annual collections');
-
-  const value = missing.length ? {
-    status: 'explain',
-    message: `An orientation range is not shown yet. Still needed: ${missing.join('; ')}.`,
-  } : {
-    status: 'range',
-    low: Math.round(collectionBand.low * 0.6),
-    high: collectionBand.high == null ? null : Math.round(collectionBand.high * 0.85),
-    openEnded: collectionBand.high == null,
-    message: 'Orientation only, based on FPS\'s published Arizona guide; not a valuation.',
-  };
-
   const techNeedsWork = ['q14', 'q15', 'q17', 'q18', 'q19'].some((id) => scores[id] === 0 || scores[id] === 1);
 
   return {
@@ -489,7 +452,6 @@ function computeReadiness(input) {
     shown,
     alsoOpen,
     readiness,
-    value,
   };
 }
 
@@ -500,7 +462,6 @@ const scorecard = document.querySelector('#scorecard');
 if (scorecard) {
   const goal = document.querySelector('#goal');
   const goalLive = document.querySelector('#goal-live');
-  const practiceSites = document.querySelector('#practice-sites');
   const practiceState = document.querySelector('#practice-state');
   const zip = document.querySelector('#zip');
   const collections = document.querySelector('#collections');
@@ -514,8 +475,6 @@ if (scorecard) {
   const actionList = document.querySelector('#action-list');
   const alsoOpen = document.querySelector('#also-open');
   const readinessCopy = document.querySelector('#readiness-copy');
-  const valueCopy = document.querySelector('#value-copy');
-  const valueFigures = document.querySelector('#value-figures');
   const contactGate = document.querySelector('#contact-gate');
   const gateError = document.querySelector('#gate-error');
   const resultsLock = document.querySelector('#results-lock');
@@ -527,7 +486,6 @@ if (scorecard) {
   const techNote = document.querySelector('#tech-note');
   const bandLine = document.querySelector('#band-line');
   const zipNote = document.querySelector('#zip-note');
-  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 
   function selectedLabel(name) {
     const checked = scorecard.querySelector(`input[name="${name}"]:checked`);
@@ -548,10 +506,7 @@ if (scorecard) {
       answers,
       labels,
       goal: goal ? goal.value : '',
-      practiceKindValue: (document.getElementById('practice-kind') || {}).value || '',
-      practiceSites: practiceSites ? practiceSites.value : '',
       state: practiceState ? practiceState.value : '',
-      collections: collections ? collections.value : '',
       occupancy: (scorecard.querySelector('input[name="occupancy"]:checked') || {}).value || '',
       practiceKind: practiceKind(),
       software: softwareAnswer(),
@@ -798,18 +753,6 @@ if (scorecard) {
     } else {
       const driver = result.readiness.driver.replace(/\.$/, '');
       readinessCopy.textContent = `Estimated time to ready: ${result.readiness.estimate}. Longest open item: ${driver} (${result.readiness.windowLabel}). This is a planning estimate, not a promise.`;
-    }
-
-    if (result.value.status === 'range') {
-      valueFigures.hidden = false;
-      valueFigures.textContent = result.value.openEnded
-        ? `${money.format(result.value.low)} and up`
-        : `${money.format(result.value.low)} to ${money.format(result.value.high)}`;
-      valueCopy.textContent = result.value.message;
-    } else {
-      valueFigures.hidden = true;
-      valueFigures.textContent = '';
-      valueCopy.textContent = result.value.message;
     }
 
     const zipValue = zip && zip.value.trim();
