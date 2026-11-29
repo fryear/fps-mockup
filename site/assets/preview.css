@@ -58,6 +58,7 @@ main.fps-page.fps-score { display: block; }
 .fps-org-split h3 { margin:0 0 6px; font-size:1.15rem; color:#141B38; }
 .fps-org-split p { margin:0; color:#3D3D3D; font-size:15px; line-height:1.5; }
 .fps-gate-error { color:#9b2c2c; font-weight:700; }
+.fps-score .req { color:#3A8EC5; font-weight:700; }
 .scorecard-lead { max-width:720px; margin:8px 0 18px; }
 @media (max-width:700px) { .fps-org-split { grid-template-columns:1fr; } }
 .fps-score .option { position:relative; display:flex; align-items:stretch; min-width:0; height:100%; }
