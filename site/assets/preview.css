@@ -88,6 +88,7 @@ main.fps-page.fps-score { display: block; }
 .fps-score .score-ring { width:140px; height:140px; margin:16px auto; border-radius:50%; display:grid; place-items:center; background:conic-gradient(#7ec8ea calc(var(--score, 0) * 1%), #2a3a55 0); position:relative; }
 .fps-score .score-ring::after { content:""; position:absolute; inset:10px; background:#141B38; border-radius:50%; }
 .fps-score .score-value { position:relative; z-index:1; text-align:center; }
+.fps-score .score-value span { display:block; max-width:92px; margin:0 auto; font-size:10px; letter-spacing:.04em; line-height:1.2; }
 .fps-score .score-value strong { font-size:36px; display:block; }
 .fps-score .score-panel .fps-btn, .fps-score .score-panel .button { display:flex; align-items:center; justify-content:center; text-align:center; background:#fff; color:#141B38 !important; border-radius:6px; padding:12px 16px; text-decoration:none; font-weight:700; min-height:48px; box-sizing:border-box; }
 .fps-score a.button, .fps-score button.button { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:12px 16px; box-sizing:border-box; border-radius:6px; background:#3A8EC5; color:#fff; text-decoration:none; font-weight:700; border:0; cursor:pointer; }

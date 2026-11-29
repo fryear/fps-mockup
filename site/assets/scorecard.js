@@ -25,6 +25,16 @@ const AREAS = [
 ];
 const FREE_QUESTIONS = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'q10'];
 const FOLLOW_QUESTIONS = ['q11', 'q12', 'q13', 'q14', 'q15', 'q17', 'q18', 'q19'];
+const AREA_QUESTION_COUNT = { financial: 3, revenue: 1, lease: 1, team: 2, systems: 3, visibility: 3, technology: 5 };
+const QUESTION_AREA = {
+  q1: 'financial', q2: 'financial', q3: 'financial',
+  q4: 'revenue',
+  q5: 'lease',
+  q6: 'team', q7: 'team',
+  q8: 'systems', q9: 'systems', q10: 'systems',
+  q11: 'visibility', q12: 'visibility', q13: 'visibility',
+  q14: 'technology', q15: 'technology', q17: 'technology', q18: 'technology', q19: 'technology',
+};
 const FOLLOW_KEY = 'fpsScorecardFollowup';
 const ACTION_DEFS = {
   q1: { area: 'financial', order: 1, title: 'Get three years of statements and tax returns, and reconcile collections.', who: 'CPA', doneWhen: 'Three years of statements and returns are in one place, and collections reconcile.', windowLabel: '30–60 days', estimate: 'about 1–2 months', days: 60 },
@@ -96,6 +106,23 @@ function bandFor(score) {
   return 'Review for market';
 }
 
+function questionPoints(id, value) {
+  if (value !== 0 && value !== 1 && value !== 2) return 0;
+  const areaId = QUESTION_AREA[id];
+  return value * SCORE_WEIGHTS[areaId] / (2 * AREA_QUESTION_COUNT[areaId]);
+}
+
+function cumulativePoints(scores, ownsBuilding) {
+  let total = 0;
+  Object.keys(QUESTION_AREA).forEach((id) => {
+    if (id === 'q5') return;
+    total += questionPoints(id, scores[id]);
+  });
+  if (ownsBuilding) total += SCORE_WEIGHTS.lease;
+  else total += questionPoints('q5', scores.q5);
+  return total;
+}
+
 function computeReadiness(input) {
   const answers = input.answers || {};
   const labels = input.labels || {};
@@ -147,14 +174,11 @@ function computeReadiness(input) {
   });
 
   const complete = freeComplete && followComplete;
-  let overall = null;
-  let band = null;
-  if (complete) {
-    const byId = Object.fromEntries(areas.map((area) => [area.id, area.score]));
-    const weighted = AREAS.reduce((sum, area) => sum + byId[area.id] * SCORE_WEIGHTS[area.id], 0) / 100;
-    overall = Math.round(weighted);
-    band = bandFor(overall);
-  }
+  const areasComplete = areas.every((area) => area.complete);
+  const started = answeredCount > 0 || ownsBuilding || occupancy === 'lease' || occupancy === 'unsure';
+  const running = started ? Math.round(cumulativePoints(scores, ownsBuilding)) : null;
+  const overall = areasComplete ? running : null;
+  const band = areasComplete ? bandFor(running) : null;
 
   const leaseIsWeakest = complete && leaseDetailApplies && scores.q5 != null && scores.q5 < 2 && Object.entries(scores).every(([id, value]) => id === 'q5' || value == null || scores.q5 <= value);
 
@@ -236,6 +260,8 @@ function computeReadiness(input) {
     freeComplete,
     followComplete,
     complete,
+    areasComplete,
+    running,
     techNeedsWork,
     techNote: TECH_NOTE,
     areas: areas.map((area) => ({ ...area, score: area.score == null ? null : Math.round(area.score) })),
@@ -338,29 +364,32 @@ if (scorecard) {
     dl.append(wrap);
   }
 
-  function scoreSoFar(result, prepOpen) {
-    const done = result.areas.filter((area) => area.complete && area.score != null && !(area.later && !prepOpen));
-    const weight = done.reduce((sum, area) => sum + SCORE_WEIGHTS[area.id], 0);
-    if (!weight) return null;
-    return Math.round(done.reduce((sum, area) => sum + area.score * SCORE_WEIGHTS[area.id], 0) / weight);
+  function surveyCount(model, prepOpen) {
+    const answers = model.answers;
+    const answeredQ = (value) => value === 0 || value === 1 || value === 2;
+    const occ = model.occupancy;
+    const occAnswered = occ === 'own' || occ === 'lease' || occ === 'unsure';
+    let answered = [answers.q1, answers.q2, answers.q3, answers.q4, answers.q6, answers.q7, answers.q8, answers.q9, answers.q10].filter(answeredQ).length;
+    if (occAnswered) answered += 1;
+    if (occ === 'own' || answeredQ(answers.q5)) answered += 1;
+    if (prepOpen) {
+      answered += [answers.q11, answers.q12, answers.q13, answers.q14, answers.q15, answers.q17, answers.q18, answers.q19].filter(answeredQ).length;
+    }
+    return { answered, total: prepOpen ? 19 : 11 };
   }
 
-  function updateLiveProgress(result, model, prepOpen, freeDisplayTotal) {
+  function updateLiveProgress(result, countInfo, prepOpen) {
     const count = document.querySelector('#fps-live-count');
     const score = document.querySelector('#fps-live-score');
     const bar = document.querySelector('#fps-live-bar');
     const list = document.querySelector('#fps-live-areas');
     if (!count || !score || !bar || !list) return;
-    const followDone = result.followAnswered + (model.software ? 1 : 0);
-    const followSteps = result.followTotal + 1;
-    const answered = prepOpen ? result.freeAnswered + followDone : result.freeAnswered;
-    const total = prepOpen ? freeDisplayTotal + followSteps : freeDisplayTotal;
-    count.textContent = `${answered} of ${total}`;
-    bar.style.width = `${total ? Math.round((answered / total) * 100) : 0}%`;
-    const running = result.complete ? result.overall : scoreSoFar(result, prepOpen);
-    score.innerHTML = result.complete
-      ? `Overall <strong>${running == null ? '—' : running}</strong>`
-      : `Score so far <strong>${running == null ? '—' : running}</strong>`;
+    count.textContent = `${countInfo.answered} of ${countInfo.total} answered`;
+    bar.style.width = `${countInfo.total ? Math.round((countInfo.answered / countInfo.total) * 100) : 0}%`;
+    const number = result.running == null ? '—' : String(result.running);
+    score.innerHTML = result.areasComplete
+      ? `Overall score <strong>${number}</strong>`
+      : `Score so far <strong>${number}</strong>`;
     list.replaceChildren();
     result.areas.forEach((area) => {
       const li = document.createElement('li');
@@ -380,22 +409,13 @@ if (scorecard) {
     const model = currentInput();
     const result = computeReadiness(model);
     const prepOpen = followupOpen();
-    const freeDisplayTotal = result.ownsBuilding || result.occupancy === 'lease' || result.occupancy === 'unsure'
-      ? result.freeTotal
-      : result.freeTotal + 1;
+    const countInfo = surveyCount(model, prepOpen);
     const gate = readContactGate();
-    if (prepOpen && result.freeComplete) {
-      const followDone = result.followAnswered + (model.software ? 1 : 0);
-      const followSteps = result.followTotal + 1;
-      progress.textContent = result.complete
-        ? 'All seven areas scored'
-        : `${followDone} of ${followSteps} call questions answered`;
-    } else {
-      progress.textContent = `${result.freeAnswered} of ${freeDisplayTotal} answered`;
-    }
-    const showScore = gate.ok && result.complete;
-    ring.style.setProperty('--score', showScore ? result.overall : 0);
-    valueEl.textContent = showScore ? String(result.overall) : '—';
+    progress.textContent = `${countInfo.answered} of ${countInfo.total} answered`;
+    const scoreLabel = document.querySelector('#score-label');
+    if (scoreLabel) scoreLabel.textContent = result.areasComplete ? 'OVERALL SCORE' : 'SCORE SO FAR';
+    ring.style.setProperty('--score', result.running == null ? 0 : result.running);
+    valueEl.textContent = result.running == null ? '—' : String(result.running);
 
     if (gateError) {
       const showError = contactGate && contactGate.dataset.touched === 'yes' && !gate.ok;
@@ -404,24 +424,19 @@ if (scorecard) {
     }
     if (resultsLock) resultsLock.hidden = gate.ok;
     if (resultsBody) resultsBody.hidden = !gate.ok;
+    if (!result.areasComplete) {
+      copy.textContent = 'Your score grows as you answer. Book a free 20-minute call to unlock the last questions and finish the score.';
+    }
     if (!gate.ok) {
       title.textContent = 'Add your contact details';
-      copy.textContent = 'First name, last name, a valid email, and a valid cell phone are required before your Seller Scorecard is shown. Your details go only to Frye Practice Sales.';
       link.textContent = 'Add your details';
       link.href = '#contact-gate';
     } else if (!result.freeComplete) {
-      const freeRemaining = freeDisplayTotal - result.freeAnswered;
       title.textContent = result.freeAnswered ? 'Your picture is taking shape' : 'Start with your goal';
-      copy.textContent = result.freeAnswered
-        ? `Answer ${freeRemaining} more question${freeRemaining === 1 ? '' : 's'} for your free result.`
-        : 'Your five area scores, actions, and planning window will appear as you answer. Nothing is stored or sent.';
       link.textContent = 'Continue the questions';
       link.href = '#setup';
     } else if (!result.complete) {
       title.textContent = 'Five areas scored';
-      copy.textContent = prepOpen
-        ? 'Answer the rest under “Help us prepare for your call” to see all seven areas and one overall score.'
-        : 'AI and online visibility and technology and data are not scored yet. Book a free 20-minute call, then finish those questions for all seven areas and one overall score.';
       link.textContent = prepOpen ? 'Finish the call questions' : 'Book a free 20-minute call';
       link.href = prepOpen ? '#call-prep' : '#free-vs-paid';
     } else if (result.leaseIsWeakest) {
@@ -472,9 +487,9 @@ if (scorecard) {
       techNote.hidden = !result.complete || !result.techNeedsWork;
       techNote.textContent = result.techNote;
     }
-    bandLine.textContent = result.complete
-      ? `Overall ${result.overall} · ${result.band}`
-      : 'Overall score appears after all seven areas are complete.';
+    bandLine.textContent = result.areasComplete
+      ? `Overall score ${result.running} · ${result.band}`
+      : 'Score so far. It grows as you answer.';
 
     areaBars.replaceChildren();
     result.areas.forEach((area) => {
@@ -562,7 +577,7 @@ if (scorecard) {
       ? `You entered ${zipValue}. This mockup does not look up that ZIP, and it is not sent.`
       : 'ZIP is optional. This page does not look it up or send it.';
 
-    updateLiveProgress(result, model, prepOpen, freeDisplayTotal);
+    updateLiveProgress(result, countInfo, prepOpen);
     const prep = document.querySelector('#call-prep');
     if (prep) prep.hidden = !prepOpen;
     if (prepOpen && result.complete && gate.ok && window.fpsUpdateScorecard) {
