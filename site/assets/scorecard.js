@@ -758,7 +758,7 @@ if (scorecard) {
     const zipValue = zip && zip.value.trim();
     zipNote.textContent = zipValue
       ? `You entered ${zipValue}. This mockup does not look up that ZIP, and it is not sent.`
-      : 'ZIP is optional. This page does not look it up or send it.';
+      : 'This page does not look up or send the zip code.';
 
     updateLiveProgress(result, countInfo, prepOpen);
     const prep = document.querySelector('#call-prep');
