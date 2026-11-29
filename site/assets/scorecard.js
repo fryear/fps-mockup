@@ -15,14 +15,27 @@ const GOAL_WEIGHTS = {
 };
 const OPTIONAL_QUESTIONS = new Set(['q19']);
 const AREAS = [
-  { id: 'financial', label: 'Financial evidence', questions: ['q1', 'q2', 'q3'] },
-  { id: 'revenue', label: 'Revenue & payer durability', questions: ['q4'] },
+  { id: 'financial', label: 'Financial', questions: ['q1', 'q2', 'q3'] },
+  { id: 'revenue', label: 'Revenue & payer', questions: ['q4'] },
   { id: 'lease', label: 'Lease & premises', questions: ['q5'] },
   { id: 'team', label: 'Team & owner dependence', questions: ['q6', 'q7'] },
   { id: 'systems', label: 'Systems & transition', questions: ['q8', 'q9', 'q10'] },
-  { id: 'visibility', label: 'AI & online visibility', questions: ['q11', 'q12', 'q13'] },
-  { id: 'technology', label: 'Technology & data', questions: ['q14', 'q15', 'q17', 'q18', 'q19'] },
+  { id: 'visibility', label: 'AI & online visibility', questions: ['q11', 'q12', 'q13'], later: true },
+  { id: 'technology', label: 'Technology & data', questions: ['q14', 'q15', 'q17', 'q18', 'q19'], later: true },
 ];
+const FREE_QUESTIONS = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'q10'];
+const FOLLOW_QUESTIONS = ['q11', 'q12', 'q13', 'q14', 'q15', 'q17', 'q18', 'q19'];
+const AREA_QUESTION_COUNT = { financial: 3, revenue: 1, lease: 1, team: 2, systems: 3, visibility: 3, technology: 5 };
+const QUESTION_AREA = {
+  q1: 'financial', q2: 'financial', q3: 'financial',
+  q4: 'revenue',
+  q5: 'lease',
+  q6: 'team', q7: 'team',
+  q8: 'systems', q9: 'systems', q10: 'systems',
+  q11: 'visibility', q12: 'visibility', q13: 'visibility',
+  q14: 'technology', q15: 'technology', q17: 'technology', q18: 'technology', q19: 'technology',
+};
+const FOLLOW_KEY = 'fpsScorecardFollowup';
 const ACTION_DEFS = {
   q1: { area: 'financial', order: 1, title: 'Get three years of statements and tax returns, and reconcile collections.', who: 'CPA', doneWhen: 'Three years of statements and returns are in one place, and collections reconcile.', windowLabel: '30–60 days', estimate: 'about 1–2 months', days: 60 },
   q2: { area: 'financial', order: 2, title: 'List owner and one-time expenses with receipts, and include market pay for a replacement clinician.', who: 'Owner + CPA', doneWhen: 'Owner and one-time costs are listed with receipts, including market replacement-clinician pay.', windowLabel: '2–4 weeks', estimate: 'about 2–4 weeks', days: 28 },
@@ -44,14 +57,196 @@ const ACTION_DEFS = {
   q19: { area: 'technology', order: 19, title: 'Finish a HIPAA risk assessment, test backups, and note the cybersecurity steps from the last 12 months.', who: 'Owner + dental IT partner', doneWhen: 'The risk assessment, a backup test, and the cybersecurity notes are from the last 12 months.', windowLabel: '30–60 days', estimate: 'about 1–2 months', days: 60, optional: true },
 };
 const TECH_NOTE = 'DSO buyers move every practice onto their own systems. Old computers, scattered software, and unclear data become a price cut in diligence.';
+const SOFTWARE_LISTS = {
+  dental: ['Dentrix', 'Eaglesoft', 'Open Dental', 'Curve', 'Denticon', 'Dentrix Ascend', 'tab32', 'Other'],
+  veterinary: ['AVImark', 'Cornerstone (IDEXX)', 'ezyVet', 'Impromed', 'Shepherd', 'Digitail', 'Covetrus Pulse', 'Other'],
+  chiropractic: ['ChiroTouch', 'Jane', 'ChiroFusion', 'Genesis Chiropractic Software', 'Eclipse', 'Other'],
+  medical: ['athenahealth', 'eClinicalWorks', 'NextGen', 'ModMed', 'AdvancedMD', 'Epic', 'Kareo/Tebra', 'Other'],
+};
+const KIND_COPY = {
+  dental: {
+    goalGroup: 'Partner with a DSO',
+    q7: 'Could the practice maintain patient care and revenue if you stepped away?',
+    q10: 'Have you compared private-sale, DSO affiliation, and recap options?',
+    q13: 'Align hours, services, and insurance on Google, Yelp, and Healthgrades, and tend recent reviews.',
+    q18: 'Do you see collections, new patients, hygiene, overhead, and staff cost at least monthly, in one place?',
+    q19: 'In the last 12 months, have you done a HIPAA risk assessment, checked backups, and reviewed cybersecurity?',
+    ai: 'Patients and buyers now find practices through AI assistants as well as search. These answers score that path. A weak answer becomes an action. Changing your goal can move it up or down the list. It does not hide the gap.',
+    tech: TECH_NOTE,
+    nppes: 'Nearby dentists and specialists.',
+    cbp: 'Number and size of dental offices.',
+    oews: 'Local pay for hygienists, assistants and dentists.',
+    qcew: 'Local dental job and wage trends.',
+    q6title: 'Measure owner production against associate and hygiene production, then write a coverage and retention plan.',
+    q6done: 'Owner, associate, and hygiene output are measured, and a coverage and retention plan is written.',
+    q9title: 'Compare a sale to an individual dentist, a DSO, and a PE recap on cash, equity, work term, and control.',
+    q9done: 'Individual, DSO, and PE paths are compared on cash, equity, work term, and control.',
+    q18title: 'Put collections, new patients, hygiene, overhead, and staff cost on one monthly page.',
+    itWho: 'dental IT partner',
+    softwareLabel: 'Which main practice software do you use?',
+  },
+  veterinary: {
+    goalGroup: 'Partner with a corporate group',
+    q7: 'Could the practice maintain client and patient care and revenue if you stepped away?',
+    q10: 'Have you compared a private sale, a corporate group, and a recap?',
+    q13: 'Align hours, services, and insurance on Google, Yelp, and your main directory, and tend recent reviews.',
+    q18: 'Do you see collections, new clients, wellness visits, overhead, and staff cost at least monthly, in one place?',
+    q19: 'In the last 12 months, have you reviewed privacy, checked backups, and reviewed cybersecurity?',
+    q13title: 'Align hours, services, and insurance on Google, Yelp, and your main directory, and tend recent reviews.',
+    q15titleLow: 'Quick win: plan upgrades, and check Windows 11 and privacy readiness.',
+    q15done: 'Office computers are mostly 2 years or newer, or a replacement date is set. Windows 11 and privacy readiness are checked.',
+    q19title: 'Review privacy, test backups, and note the cybersecurity steps from the last 12 months.',
+    q19done: 'The privacy review, a backup test, and the cybersecurity notes are from the last 12 months.',
+    ai: 'Clients, patients, and buyers now find practices through AI assistants as well as search. These answers score that path. A weak answer becomes an action. Changing your goal can move it up or down the list. It does not hide the gap.',
+    tech: 'Corporate buyers move every practice onto their own systems. Old computers, scattered software, and unclear data can become a price cut in diligence.',
+    nppes: 'Nearby veterinarians and specialists.',
+    cbp: 'Number and size of veterinary offices.',
+    oews: 'Local pay for veterinarians, technicians, and assistants.',
+    qcew: 'Local veterinary job and wage trends.',
+    q6title: 'Measure owner production against associate vet and technician production, then write a coverage and retention plan.',
+    q6done: 'Owner, associate, and technician output are measured, and a coverage and retention plan is written.',
+    q9title: 'Compare a sale to an individual vet, a corporate group, and a recap on cash, equity, work term, and control.',
+    q9done: 'Individual vet, corporate group, and recap paths are compared on cash, equity, work term, and control.',
+    q18title: 'Put collections, new clients, wellness visits, overhead, and staff cost on one monthly page.',
+    itWho: 'IT partner',
+    softwareLabel: 'Which main practice software do you use?',
+  },
+  chiropractic: {
+    goalGroup: 'Partner with a group',
+    q7: 'Could the practice maintain patient care and revenue if you stepped away?',
+    q10: 'Have you compared a private sale, joining a group, and a recap?',
+    q13: 'Align hours, services, and insurance on Google, Yelp, and Healthgrades, and tend recent reviews.',
+    q18: 'Do you see collections, new patients, recall visits, overhead, and staff cost at least monthly, in one place?',
+    q19: 'In the last 12 months, have you done a HIPAA risk assessment, checked backups, and reviewed cybersecurity?',
+    ai: 'Patients and buyers now find practices through AI assistants as well as search. These answers score that path. A weak answer becomes an action. Changing your goal can move it up or down the list. It does not hide the gap.',
+    tech: 'Group buyers move every practice onto their own systems. Old computers, scattered software, and unclear data can become a price cut in diligence.',
+    nppes: 'Nearby chiropractors.',
+    cbp: 'Number and size of chiropractic offices.',
+    oews: 'Local pay for chiropractors and assistants.',
+    qcew: 'Local chiropractic job and wage trends.',
+    q6title: 'Measure owner production against associate production and recall visits, then write a coverage and retention plan.',
+    q6done: 'Owner and associate output, and recall visits, are measured, and a coverage and retention plan is written.',
+    q9title: 'Compare a sale to an individual chiropractor, a group, and a recap on cash, equity, work term, and control.',
+    q9done: 'Individual, group, and recap paths are compared on cash, equity, work term, and control.',
+    q18title: 'Put collections, new patients, recall visits, overhead, and staff cost on one monthly page.',
+    itWho: 'IT partner',
+    softwareLabel: 'Which main practice software do you use?',
+  },
+  medical: {
+    goalGroup: 'Partner with a group',
+    q7: 'Could the practice maintain patient care and revenue if you stepped away?',
+    q10: 'Have you compared a private sale, joining a group, and a recap?',
+    q13: 'Align hours, services, and insurance on Google, Yelp, and Healthgrades, and tend recent reviews.',
+    q18: 'Do you see collections, new patients, follow-up visits, overhead, and staff cost at least monthly, in one place?',
+    q19: 'In the last 12 months, have you done a HIPAA risk assessment, checked backups, and reviewed cybersecurity?',
+    ai: 'Patients and buyers now find practices through AI assistants as well as search. These answers score that path. A weak answer becomes an action. Changing your goal can move it up or down the list. It does not hide the gap.',
+    tech: 'Group buyers move every practice onto their own systems. Old computers, scattered software, and unclear data can become a price cut in diligence.',
+    nppes: 'Nearby physicians and specialists.',
+    cbp: 'Number and size of medical offices.',
+    oews: 'Local pay for physicians, nurses, and assistants.',
+    qcew: 'Local medical job and wage trends.',
+    q6title: 'Measure owner production against associate production and follow-up visits, then write a coverage and retention plan.',
+    q6done: 'Owner and associate output, and follow-up visits, are measured, and a coverage and retention plan is written.',
+    q9title: 'Compare a sale to an individual doctor, a group, and a recap on cash, equity, work term, and control.',
+    q9done: 'Individual, group, and recap paths are compared on cash, equity, work term, and control.',
+    q18title: 'Put collections, new patients, follow-up visits, overhead, and staff cost on one monthly page.',
+    itWho: 'IT partner',
+    softwareLabel: 'Which main practice software do you use?',
+  },
+  other: {
+    goalGroup: 'Partner with a group',
+    q7: 'Could the practice maintain client care and revenue if you stepped away?',
+    q10: 'Have you compared a private sale, joining a group, and a recap?',
+    q13: 'Align hours, services, and insurance on Google, Yelp, and your other listings, and tend recent reviews.',
+    q18: 'Do you see collections, new clients, recurring visits, overhead, and staff cost at least monthly, in one place?',
+    q19: 'In the last 12 months, have you reviewed privacy, checked backups, and reviewed cybersecurity?',
+    q13title: 'Align hours, services, and insurance on Google, Yelp, and your other listings, and tend recent reviews.',
+    q15titleLow: 'Quick win: plan upgrades, and check Windows 11 and privacy readiness.',
+    q15done: 'Office computers are mostly 2 years or newer, or a replacement date is set. Windows 11 and privacy readiness are checked.',
+    q19title: 'Review privacy, test backups, and note the cybersecurity steps from the last 12 months.',
+    q19done: 'The privacy review, a backup test, and the cybersecurity notes are from the last 12 months.',
+    ai: 'Clients and buyers now find practices through AI assistants as well as search. These answers score that path. A weak answer becomes an action. Changing your goal can move it up or down the list. It does not hide the gap.',
+    tech: 'Group buyers move every practice onto their own systems. Old computers, scattered software, and unclear data can become a price cut in diligence.',
+    nppes: 'Nearby providers in your field.',
+    cbp: 'Number and size of offices in your field.',
+    oews: 'Local pay for providers and assistants in your field.',
+    qcew: 'Local job and wage trends in your field.',
+    q6title: 'Measure owner production against associate production and recurring visits, then write a coverage and retention plan.',
+    q6done: 'Owner and associate output, and recurring visits, are measured, and a coverage and retention plan is written.',
+    q9title: 'Compare a sale to an individual provider, a group, and a recap on cash, equity, work term, and control.',
+    q9done: 'Individual, group, and recap paths are compared on cash, equity, work term, and control.',
+    q18title: 'Put collections, new clients, recurring visits, overhead, and staff cost on one monthly page.',
+    itWho: 'IT partner',
+    softwareLabel: 'Name the main software you use.',
+  },
+};
 
-function parseCollections(raw) {
-  if (raw == null) return null;
-  const cleaned = String(raw).replace(/[$,\s]/g, '');
-  if (!cleaned) return null;
-  const value = Number(cleaned);
-  if (!Number.isFinite(value) || value <= 0) return null;
-  return value;
+function softwareAnswer() {
+  const kind = practiceKind();
+  const typed = ((document.getElementById('practice-software-other') || {}).value || '').trim();
+  if (kind === 'other') return typed;
+  const select = document.getElementById('practice-software');
+  const selected = select ? select.value : '';
+  if (selected === 'Other') return typed || selected;
+  return selected;
+}
+
+function practiceKind() {
+  const select = document.getElementById('practice-kind');
+  const value = select ? select.value : '';
+  if (value === 'general-dentistry' || value === 'specialty-dentistry') return 'dental';
+  return value && KIND_COPY[value] ? value : 'dental';
+}
+
+function applyPracticeKind(kind) {
+  const copy = KIND_COPY[kind] || KIND_COPY.dental;
+  const set = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  document.querySelectorAll('#goal option[value="dso"], #goal-live option[value="dso"]').forEach((option) => {
+    option.textContent = copy.goalGroup;
+  });
+  set('q7-heading', copy.q7);
+  set('q10-heading', copy.q10);
+  set('q13-heading', copy.q13);
+  set('q18-heading', copy.q18);
+  set('q19-heading', copy.q19);
+  set('ai-help', copy.ai);
+  set('tech-help', copy.tech);
+  set('tech-note', copy.tech);
+  set('src-nppes', copy.nppes);
+  set('src-cbp', copy.cbp);
+  set('src-oews', copy.oews);
+  set('src-qcew', copy.qcew);
+  set('software-label', copy.softwareLabel);
+  const otherWrap = document.getElementById('practice-kind-other-wrap');
+  if (otherWrap) otherWrap.hidden = kind !== 'other';
+  const select = document.getElementById('practice-software');
+  const typed = document.getElementById('practice-software-other');
+  if (!select || !typed) return copy;
+  const previous = select.value;
+  if (kind === 'other') {
+    select.hidden = true;
+    typed.hidden = false;
+    return copy;
+  }
+  select.hidden = false;
+  const names = SOFTWARE_LISTS[kind] || SOFTWARE_LISTS.dental;
+  select.replaceChildren();
+  const blank = document.createElement('option');
+  blank.value = '';
+  blank.textContent = 'Choose one';
+  select.append(blank);
+  names.forEach((name) => {
+    const option = document.createElement('option');
+    option.value = name;
+    option.textContent = name;
+    select.append(option);
+  });
+  if ([...select.options].some((option) => option.value === previous)) select.value = previous;
+  typed.hidden = select.value !== 'Other';
+  return copy;
 }
 
 function validEmail(value) {
@@ -93,6 +288,36 @@ function bandFor(score) {
   return 'Review for market';
 }
 
+function questionPoints(id, value) {
+  if (value !== 0 && value !== 1 && value !== 2) return 0;
+  const areaId = QUESTION_AREA[id];
+  return value * SCORE_WEIGHTS[areaId] / (2 * AREA_QUESTION_COUNT[areaId]);
+}
+
+const FREE_AREA_IDS = ['financial', 'revenue', 'lease', 'team', 'systems'];
+const FREE_WEIGHT_TOTAL = FREE_AREA_IDS.reduce((sum, id) => sum + SCORE_WEIGHTS[id], 0);
+
+function cumulativePoints(scores, ownsBuilding, areaIds) {
+  let total = 0;
+  Object.keys(QUESTION_AREA).forEach((id) => {
+    if (!areaIds.includes(QUESTION_AREA[id])) return;
+    if (id === 'q5') return;
+    total += questionPoints(id, scores[id]);
+  });
+  if (areaIds.includes('lease')) {
+    if (ownsBuilding) total += SCORE_WEIGHTS.lease;
+    else total += questionPoints('q5', scores.q5);
+  }
+  return total;
+}
+
+function readinessTone(score) {
+  if (score == null) return { level: '', label: '' };
+  if (score < 50) return { level: 'is-low', label: 'Not ready yet' };
+  if (score < 75) return { level: 'is-mid', label: 'Getting there' };
+  return { level: 'is-high', label: 'Buyer-ready' };
+}
+
 function computeReadiness(input) {
   const answers = input.answers || {};
   const labels = input.labels || {};
@@ -111,42 +336,52 @@ function computeReadiness(input) {
   const occupancy = input.occupancy || '';
   const leaseDetailApplies = occupancy === 'lease' || occupancy === 'unsure';
   const ownsBuilding = occupancy === 'own';
-  const requiredIds = Object.keys(ACTION_DEFS).filter((id) => {
+  const questionRequired = (id) => {
     if (OPTIONAL_QUESTIONS.has(id)) return false;
     if (id === 'q5' && !leaseDetailApplies) return false;
     return true;
-  });
-  requiredIds.push('occupancy');
+  };
+  const freeRequired = FREE_QUESTIONS.filter(questionRequired);
+  freeRequired.push('occupancy');
+  const followRequired = FOLLOW_QUESTIONS.filter(questionRequired);
   const occupancyAnswered = occupancy === 'own' || occupancy === 'lease' || occupancy === 'unsure';
-  const requiredAnswered = requiredIds.filter((id) => (id === 'occupancy' ? occupancyAnswered : scores[id] != null)).length;
+  const isAnswered = (id) => (id === 'occupancy' ? occupancyAnswered : scores[id] != null);
+  const freeAnswered = freeRequired.filter(isAnswered).length;
+  const followAnswered = followRequired.filter(isAnswered).length;
+  const softwareAnswered = Boolean(input.software);
+  const requiredIds = freeRequired.concat(followRequired);
+  const requiredAnswered = freeAnswered + followAnswered;
+  const freeComplete = freeAnswered === freeRequired.length;
+  const followComplete = followAnswered === followRequired.length && softwareAnswered;
   const areas = AREAS.map((area) => {
+    const answeredHere = area.questions.filter((id) => scores[id] != null && !(id === 'q5' && !leaseDetailApplies));
+    const started = answeredHere.length > 0 || (area.id === 'lease' && occupancyAnswered);
     if (area.id === 'lease' && ownsBuilding) {
-      return { id: area.id, label: area.label, score: 100, complete: true };
+      return { id: area.id, label: area.label, later: Boolean(area.later), started: true, score: 100, complete: true };
     }
     const required = area.questions.filter((id) => !OPTIONAL_QUESTIONS.has(id) && !(id === 'q5' && !leaseDetailApplies));
-    const complete = required.every((id) => scores[id] != null);
-    if (!complete) return { id: area.id, label: area.label, score: null, complete: false };
-    const values = area.questions
-      .filter((id) => scores[id] != null && !(id === 'q5' && !leaseDetailApplies))
-      .map((id) => scores[id]);
-    if (!values.length) return { id: area.id, label: area.label, score: null, complete: false };
+    const areaComplete = required.every((id) => scores[id] != null);
+    if (!areaComplete) return { id: area.id, label: area.label, later: Boolean(area.later), started, score: null, complete: false };
+    const values = answeredHere.map((id) => scores[id]);
+    if (!values.length) return { id: area.id, label: area.label, later: Boolean(area.later), started, score: null, complete: false };
     const average = values.reduce((sum, value) => sum + value, 0) / values.length;
-    return { id: area.id, label: area.label, score: (average / 2) * 100, complete: true };
+    return { id: area.id, label: area.label, later: Boolean(area.later), started: true, score: (average / 2) * 100, complete: true };
   });
 
-  const complete = requiredAnswered === requiredIds.length;
-  let overall = null;
-  let band = null;
-  if (complete) {
-    const byId = Object.fromEntries(areas.map((area) => [area.id, area.score]));
-    const weighted = AREAS.reduce((sum, area) => sum + byId[area.id] * SCORE_WEIGHTS[area.id], 0) / 100;
-    overall = Math.round(weighted);
-    band = bandFor(overall);
-  }
+  const complete = freeComplete && followComplete;
+  const areasComplete = areas.every((area) => area.complete);
+  const started = answeredCount > 0 || ownsBuilding || occupancy === 'lease' || occupancy === 'unsure';
+  const freeRaw = cumulativePoints(scores, ownsBuilding, FREE_AREA_IDS);
+  const fullRaw = cumulativePoints(scores, ownsBuilding, Object.keys(SCORE_WEIGHTS));
+  const freeScore = started ? Math.round(freeRaw * 100 / FREE_WEIGHT_TOTAL) : null;
+  const runningFull = started ? Math.round(fullRaw) : null;
+  const overall = areasComplete ? runningFull : null;
+  const band = areasComplete ? bandFor(runningFull) : null;
 
   const leaseIsWeakest = complete && leaseDetailApplies && scores.q5 != null && scores.q5 < 2 && Object.entries(scores).every(([id, value]) => id === 'q5' || value == null || scores.q5 <= value);
 
   const goalWeights = GOAL_WEIGHTS[input.goal] || null;
+  const kindCopy = KIND_COPY[input.practiceKind] || KIND_COPY.dental;
   const weak = Object.keys(ACTION_DEFS).filter((id) => (scores[id] === 0 || scores[id] === 1) && !(id === 'q5' && !leaseDetailApplies)).map((id) => {
     const def = ACTION_DEFS[id];
     const label = labels[id] ? `You answered “${labels[id]}.”` : 'This answer is still a gap.';
@@ -155,10 +390,10 @@ function computeReadiness(input) {
       score: scores[id],
       area: def.area,
       order: def.order,
-      title: scores[id] === 0 && def.titleLow ? def.titleLow : def.title,
+      title: scores[id] === 0 && (kindCopy[id + 'titleLow'] || def.titleLow) ? (kindCopy[id + 'titleLow'] || def.titleLow) : (kindCopy[id + 'title'] || def.title),
       why: label,
-      who: def.who,
-      doneWhen: def.doneWhen,
+      who: def.who.replace('dental IT partner', kindCopy.itWho),
+      doneWhen: kindCopy[id + 'done'] || def.doneWhen.replace('dental IT partner', kindCopy.itWho),
       windowLabel: def.windowLabel,
       estimate: def.estimate,
       days: def.days,
@@ -166,8 +401,9 @@ function computeReadiness(input) {
     };
   });
 
-  const lease = weak.find((item) => item.id === 'q5') || null;
-  const rest = weak.filter((item) => item.id !== 'q5');
+  const visibleWeak = complete ? weak : weak.filter((item) => !AREAS.find((area) => area.id === item.area && area.later));
+  const lease = visibleWeak.find((item) => item.id === 'q5') || null;
+  const rest = visibleWeak.filter((item) => item.id !== 'q5');
   rest.sort((a, b) => {
     if (a.score !== b.score) return a.score - b.score;
     const weightA = goalWeights ? goalWeights[a.area] : 0;
@@ -189,34 +425,22 @@ function computeReadiness(input) {
     };
   }
 
-  const amount = parseCollections(input.collections);
-  const missing = [];
-  if (input.practiceType !== 'general') missing.push('General dentistry selected');
-  if (input.state !== 'AZ') missing.push('Arizona selected');
-  if (ownsBuilding) {
-    // An owned building is not a lease-term gap.
-  } else if (!leaseDetailApplies) missing.push('whether you own or lease the office');
-  else if (scores.q5 == null) missing.push('the lease question answered');
-  else if (scores.q5 < 2) missing.push('a lease a buyer can take over');
-  if (amount == null) missing.push('annual collections');
-
-  const value = missing.length ? {
-    status: 'explain',
-    message: `An orientation range is not shown yet. Still needed: ${missing.join('; ')}.`,
-  } : {
-    status: 'range',
-    low: Math.round(amount * 0.6),
-    high: Math.round(amount * 0.85),
-    message: 'Orientation only, based on FPS\'s published Arizona guide; not a valuation.',
-  };
-
   const techNeedsWork = ['q14', 'q15', 'q17', 'q18', 'q19'].some((id) => scores[id] === 0 || scores[id] === 1);
 
   return {
     answeredCount,
     requiredAnswered,
     requiredTotal: requiredIds.length,
+    freeAnswered,
+    freeTotal: freeRequired.length,
+    followAnswered,
+    followTotal: followRequired.length,
+    freeComplete,
+    followComplete,
     complete,
+    areasComplete,
+    freeScore,
+    runningFull,
     techNeedsWork,
     techNote: TECH_NOTE,
     areas: areas.map((area) => ({ ...area, score: area.score == null ? null : Math.round(area.score) })),
@@ -228,7 +452,6 @@ function computeReadiness(input) {
     shown,
     alsoOpen,
     readiness,
-    value,
   };
 }
 
@@ -239,7 +462,6 @@ const scorecard = document.querySelector('#scorecard');
 if (scorecard) {
   const goal = document.querySelector('#goal');
   const goalLive = document.querySelector('#goal-live');
-  const practiceType = document.querySelector('#practice-type');
   const practiceState = document.querySelector('#practice-state');
   const zip = document.querySelector('#zip');
   const collections = document.querySelector('#collections');
@@ -253,8 +475,6 @@ if (scorecard) {
   const actionList = document.querySelector('#action-list');
   const alsoOpen = document.querySelector('#also-open');
   const readinessCopy = document.querySelector('#readiness-copy');
-  const valueCopy = document.querySelector('#value-copy');
-  const valueFigures = document.querySelector('#value-figures');
   const contactGate = document.querySelector('#contact-gate');
   const gateError = document.querySelector('#gate-error');
   const resultsLock = document.querySelector('#results-lock');
@@ -266,7 +486,6 @@ if (scorecard) {
   const techNote = document.querySelector('#tech-note');
   const bandLine = document.querySelector('#band-line');
   const zipNote = document.querySelector('#zip-note');
-  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 
   function selectedLabel(name) {
     const checked = scorecard.querySelector(`input[name="${name}"]:checked`);
@@ -287,11 +506,21 @@ if (scorecard) {
       answers,
       labels,
       goal: goal ? goal.value : '',
-      practiceType: practiceType ? practiceType.value : '',
       state: practiceState ? practiceState.value : '',
-      collections: collections ? collections.value : '',
       occupancy: (scorecard.querySelector('input[name="occupancy"]:checked') || {}).value || '',
+      practiceKind: practiceKind(),
+      software: softwareAnswer(),
     };
+  }
+
+  function followupOpen() {
+    try { return sessionStorage.getItem(FOLLOW_KEY) === '1'; } catch (e) { return false; }
+  }
+
+  function openFollowup() {
+    try { sessionStorage.setItem(FOLLOW_KEY, '1'); } catch (e) {}
+    const prep = document.querySelector('#call-prep');
+    if (prep) prep.hidden = false;
   }
 
   function syncGoal(source, target) {
@@ -308,19 +537,77 @@ if (scorecard) {
     dl.append(wrap);
   }
 
+  function surveyCount(model, prepOpen) {
+    const answers = model.answers;
+    const answeredQ = (value) => value === 0 || value === 1 || value === 2;
+    const occ = model.occupancy;
+    const occAnswered = occ === 'own' || occ === 'lease' || occ === 'unsure';
+    let answered = [answers.q1, answers.q2, answers.q3, answers.q4, answers.q6, answers.q7, answers.q8, answers.q9, answers.q10].filter(answeredQ).length;
+    if (occAnswered) answered += 1;
+    if (occ === 'own' || answeredQ(answers.q5)) answered += 1;
+    if (prepOpen) {
+      answered += [answers.q11, answers.q12, answers.q13, answers.q14, answers.q15, answers.q17, answers.q18, answers.q19].filter(answeredQ).length;
+    }
+    return { answered, total: prepOpen ? 19 : 11 };
+  }
+
+  function updateLiveProgress(result, countInfo, prepOpen) {
+    const count = document.querySelector('#fps-live-count');
+    const score = document.querySelector('#fps-live-score');
+    const bar = document.querySelector('#fps-live-bar');
+    const list = document.querySelector('#fps-live-areas');
+    if (!count || !score || !bar) return;
+    count.textContent = `${countInfo.answered} of ${countInfo.total} answered`;
+    bar.style.width = `${countInfo.total ? Math.round((countInfo.answered / countInfo.total) * 100) : 0}%`;
+    const shown = prepOpen ? result.runningFull : result.freeScore;
+    const number = shown == null ? '—' : String(shown);
+    const tone = readinessTone(shown);
+    score.innerHTML = !prepOpen
+      ? `Free score <strong>${number}</strong>`
+      : (result.areasComplete ? `Overall score <strong>${number}</strong>` : `Score so far <strong>${number}</strong>`);
+    const ready = document.querySelector('#fps-live-ready');
+    if (ready) ready.textContent = tone.label;
+    bar.parentElement.classList.remove('is-low', 'is-mid', 'is-high');
+    if (tone.level) bar.parentElement.classList.add(tone.level);
+    if (list) list.replaceChildren();
+    if (list) result.areas.forEach((area) => {
+      const li = document.createElement('li');
+      const name = document.createElement('span');
+      name.textContent = area.label;
+      const value = document.createElement('b');
+      if (area.later && !prepOpen) value.textContent = 'Not scored yet';
+      else if (area.complete && area.score != null) value.textContent = String(area.score);
+      else if (area.started) value.textContent = 'In progress';
+      else value.textContent = '—';
+      li.append(name, value);
+      list.append(li);
+    });
+  }
+
   function render() {
+    applyPracticeKind(practiceKind());
     const model = currentInput();
     const result = computeReadiness(model);
-    const displayTotal = result.ownsBuilding || result.occupancy === 'lease' || result.occupancy === 'unsure'
-      ? result.requiredTotal
-      : result.requiredTotal + 1;
+    const prepOpen = followupOpen();
+    const countInfo = surveyCount(model, prepOpen);
     const gate = readContactGate();
-    progress.textContent = `${result.requiredAnswered} of ${displayTotal} answered`;
-    const showScore = gate.ok && result.complete;
-    ring.style.setProperty('--score', showScore ? result.overall : 0);
-    valueEl.textContent = showScore ? String(result.overall) : '—';
+    progress.textContent = `${countInfo.answered} of ${countInfo.total} answered`;
+    const shown = prepOpen ? result.runningFull : result.freeScore;
+    const tone = readinessTone(shown);
+    const scoreLabel = document.querySelector('#score-label');
+    const readyLabel = document.querySelector('#score-readiness');
+    const stageNote = document.querySelector('#score-stage-note');
+    if (scoreLabel) scoreLabel.textContent = !prepOpen ? 'FREE SCORE' : (result.areasComplete ? 'OVERALL SCORE' : 'SCORE SO FAR');
+    if (readyLabel) readyLabel.textContent = tone.label;
+    if (stageNote) stageNote.hidden = !prepOpen;
+    ring.classList.remove('is-low', 'is-mid', 'is-high');
+    if (tone.level) ring.classList.add(tone.level);
+    ring.style.setProperty('--score', shown == null ? 0 : shown);
+    ring.dataset.freeScore = result.freeScore == null ? '' : String(result.freeScore);
+    ring.dataset.overallScore = result.overall == null ? '' : String(result.overall);
+    ring.setAttribute('aria-label', `${scoreLabel ? scoreLabel.textContent : 'Score'} ${shown == null ? 'not started' : shown}. ${tone.label}`.trim());
+    valueEl.textContent = shown == null ? '—' : String(shown);
 
-    const remaining = displayTotal - result.requiredAnswered;
     if (gateError) {
       const showError = contactGate && contactGate.dataset.touched === 'yes' && !gate.ok;
       gateError.hidden = !showError;
@@ -328,18 +615,23 @@ if (scorecard) {
     }
     if (resultsLock) resultsLock.hidden = gate.ok;
     if (resultsBody) resultsBody.hidden = !gate.ok;
+    if (!result.areasComplete) {
+      copy.textContent = prepOpen
+        ? 'Your score grows as you answer.'
+        : 'Your free score grows as you answer. Book a free 20-minute call to unlock the last questions and finish the score.';
+    }
     if (!gate.ok) {
       title.textContent = 'Add your contact details';
-      copy.textContent = 'First name, last name, a valid email, and a valid cell phone are required before your Seller Scorecard is shown. Your details go only to Frye Practice Sales.';
       link.textContent = 'Add your details';
       link.href = '#contact-gate';
-    } else if (!result.complete) {
-      title.textContent = result.requiredAnswered ? 'Your picture is taking shape' : 'Start with your goal';
-      copy.textContent = result.requiredAnswered
-        ? `Answer ${remaining} more question${remaining === 1 ? '' : 's'} for the overall score.`
-        : 'Your score, actions, and planning window will appear as you answer. Nothing is stored or sent.';
+    } else if (!result.freeComplete) {
+      title.textContent = result.freeAnswered ? 'Your picture is taking shape' : 'Start with your goal';
       link.textContent = 'Continue the questions';
       link.href = '#setup';
+    } else if (!result.complete) {
+      title.textContent = 'Five areas scored';
+      link.textContent = prepOpen ? 'Finish the call questions' : 'Book a free 20-minute call';
+      link.href = prepOpen ? '#call-prep' : '#free-vs-paid';
     } else if (result.leaseIsWeakest) {
       title.textContent = 'Not ready to market: lease path unresolved';
       copy.textContent = `The score is ${result.overall}, in the ${result.band} band. The lease answer is still the weakest item.`;
@@ -376,7 +668,7 @@ if (scorecard) {
     }
     const emailCard = document.querySelector('#results-email');
     const emailThanks = document.querySelector('#results-email-thanks');
-    if (emailCard) emailCard.hidden = !gate.ok || !result.complete || (emailThanks && !emailThanks.hidden);
+    if (emailCard) emailCard.hidden = !gate.ok || !result.freeComplete || (emailThanks && !emailThanks.hidden);
     const resultsName = document.querySelector('#results-name');
     const resultsEmail = document.querySelector('#results-email-input');
     const resultsPhone = document.querySelector('#results-phone');
@@ -385,10 +677,12 @@ if (scorecard) {
     if (resultsPhone && gate.phone) resultsPhone.value = gate.phone;
     leaseLine.hidden = !result.leaseIsWeakest;
     if (techNote) {
-      techNote.hidden = !result.techNeedsWork;
+      techNote.hidden = !result.complete || !result.techNeedsWork;
       techNote.textContent = result.techNote;
     }
-    bandLine.textContent = result.complete ? `Overall ${result.overall} · ${result.band}` : 'Overall score appears after every question is answered.';
+    bandLine.textContent = result.areasComplete
+      ? `Overall score ${result.overall} · ${result.band}`
+      : (prepOpen ? 'Score so far. It grows as you answer.' : 'Free score. It grows as you answer.');
 
     areaBars.replaceChildren();
     result.areas.forEach((area) => {
@@ -407,7 +701,9 @@ if (scorecard) {
       }
       track.append(fill);
       const figure = document.createElement('strong');
-      figure.textContent = area.score == null ? '—' : String(area.score);
+      const holdLater = area.later && !result.complete;
+      figure.textContent = holdLater ? 'Not scored yet' : (area.score == null ? '—' : String(area.score));
+      if (holdLater) fill.style.width = '0%';
       row.append(name, track, figure);
       areaBars.append(row);
     });
@@ -459,25 +755,42 @@ if (scorecard) {
       readinessCopy.textContent = `Estimated time to ready: ${result.readiness.estimate}. Longest open item: ${driver} (${result.readiness.windowLabel}). This is a planning estimate, not a promise.`;
     }
 
-    if (result.value.status === 'range') {
-      valueFigures.hidden = false;
-      valueFigures.textContent = `${money.format(result.value.low)} to ${money.format(result.value.high)}`;
-      valueCopy.textContent = result.value.message;
-    } else {
-      valueFigures.hidden = true;
-      valueFigures.textContent = '';
-      valueCopy.textContent = result.value.message;
-    }
-
     const zipValue = zip && zip.value.trim();
     zipNote.textContent = zipValue
       ? `You entered ${zipValue}. This mockup does not look up that ZIP, and it is not sent.`
-      : 'ZIP is optional. This page does not look it up or send it.';
+      : 'This page does not look up or send the zip code.';
+
+    updateLiveProgress(result, countInfo, prepOpen);
+    const prep = document.querySelector('#call-prep');
+    if (prep) prep.hidden = !prepOpen;
+    if (prepOpen && result.complete && gate.ok && window.fpsUpdateScorecard) {
+      const key = JSON.stringify({
+        answers: model.answers,
+        occupancy: model.occupancy,
+        software: model.software,
+        goal: model.goal,
+      });
+      if (key !== render.lastUpdateKey) {
+        render.lastUpdateKey = key;
+        window.fpsUpdateScorecard();
+      }
+    }
   }
 
-  scorecard.addEventListener('change', (event) => {
+  function onAnswer(event) {
     if (event.target === goal) syncGoal(goal, goalLive);
+    const label = event.target.closest ? event.target.closest('label') : null;
+    if (label && scorecard.contains(label)) {
+      const input = label.htmlFor ? document.getElementById(label.htmlFor) : null;
+      if (input && input.type === 'radio' && !input.checked) input.checked = true;
+    }
     render();
+  }
+  scorecard.addEventListener('change', onAnswer);
+  scorecard.addEventListener('input', onAnswer);
+  scorecard.addEventListener('click', (event) => {
+    if (!event.target.closest || !event.target.closest('label, .option, select')) return;
+    requestAnimationFrame(render);
   });
   scorecard.addEventListener('submit', (event) => event.preventDefault());
   if (goalLive) {
@@ -486,7 +799,7 @@ if (scorecard) {
       render();
     });
   }
-  if (collections) collections.addEventListener('input', render);
+  if (collections) collections.addEventListener('change', render);
   if (contactGate) {
     contactGate.addEventListener('input', () => {
       contactGate.dataset.touched = 'yes';
@@ -499,6 +812,9 @@ if (scorecard) {
   if (resetButton) {
     resetButton.addEventListener('click', () => {
       scorecard.reset();
+      if (window.fpsNewScorecardId) window.fpsNewScorecardId();
+      try { sessionStorage.removeItem(FOLLOW_KEY); } catch (e) {}
+      render.lastUpdateKey = '';
       if (collections) collections.value = '';
       if (goalLive && goal) goalLive.value = goal.value;
       render();
@@ -507,5 +823,15 @@ if (scorecard) {
   const printButton = document.querySelector('#print-scorecard');
   if (printButton) printButton.addEventListener('click', () => window.print());
 
+  document.querySelectorAll('#results a[href^="https://calendar.app.google/"]').forEach((link) => {
+    link.addEventListener('click', () => {
+      openFollowup();
+      render();
+      const prep = document.querySelector('#call-prep');
+      if (prep) prep.scrollIntoView({ block: 'start' });
+    });
+  });
+
   render();
+  window.addEventListener('pageshow', render);
 }
