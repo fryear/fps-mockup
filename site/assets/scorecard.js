@@ -202,8 +202,9 @@ function softwareAnswer() {
 }
 
 function practiceKind() {
-  const checked = document.querySelector('input[name="practice-kind"]:checked');
-  return checked && KIND_COPY[checked.value] ? checked.value : 'dental';
+  const select = document.getElementById('practice-kind');
+  const value = select ? select.value : '';
+  return value && KIND_COPY[value] ? value : 'dental';
 }
 
 function applyPracticeKind(kind) {

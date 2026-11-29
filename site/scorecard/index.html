@@ -940,8 +940,23 @@ body.admin-bar header.site-header {
           <fieldset class="question-card" id="setup">
             <div class="eyebrow">Your situation</div>
             <h2>Set the frame for this score.</h2>
-            <p class="small">Goal changes the order of actions. It does not hide a risk. Practice type and state decide whether an orientation range can appear.</p>
+            <p class="small">Goal changes the order of actions. It does not hide a risk. General, specialty, or multi-site, and the state, decide whether an orientation range can appear.</p>
             <div class="setup-grid">
+              <div class="field">
+                <label for="practice-kind">Practice type</label>
+                <select id="practice-kind" name="practice-kind" required>
+                  <option value="">Select one</option>
+                  <option value="dental">Dental</option>
+                  <option value="veterinary">Veterinary</option>
+                  <option value="chiropractic">Chiropractic</option>
+                  <option value="medical">Medical</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="field" id="practice-kind-other-wrap" hidden>
+                <label for="practice-kind-other">What kind of practice?</label>
+                <input id="practice-kind-other" name="practice-kind-other" maxlength="80" autocomplete="off">
+              </div>
               <div class="field">
                 <label for="goal">Goal</label>
                 <select id="goal" name="goal">
@@ -952,7 +967,7 @@ body.admin-bar header.site-header {
                 </select>
               </div>
               <div class="field">
-                <label for="practice-type">Practice type</label>
+                <label for="practice-type">General, specialty, or multi-site</label>
                 <select id="practice-type" name="practice-type">
                   <option value="">Choose one</option>
                   <option value="general">General dentistry</option>
@@ -968,22 +983,6 @@ body.admin-bar header.site-header {
                 <label for="zip">ZIP (optional)</label>
                 <input id="zip" name="zip" inputmode="numeric" maxlength="10" placeholder="Optional" autocomplete="off">
               </div>
-            </div>
-          </fieldset>
-          <fieldset class="question-card" id="practice-kind-card">
-            <div class="eyebrow">Required</div>
-            <h2>What kind of practice do you own?</h2>
-            <p class="small">This does not change your score. It changes the words and the software list.</p>
-            <div class="options">
-              <div class="option"><input type="radio" id="kind-dental" name="practice-kind" value="dental"><label for="kind-dental">Dental</label></div>
-              <div class="option"><input type="radio" id="kind-veterinary" name="practice-kind" value="veterinary"><label for="kind-veterinary">Veterinary</label></div>
-              <div class="option"><input type="radio" id="kind-chiropractic" name="practice-kind" value="chiropractic"><label for="kind-chiropractic">Chiropractic</label></div>
-              <div class="option"><input type="radio" id="kind-medical" name="practice-kind" value="medical"><label for="kind-medical">Medical</label></div>
-              <div class="option"><input type="radio" id="kind-other" name="practice-kind" value="other"><label for="kind-other">Other</label></div>
-            </div>
-            <div class="field" id="practice-kind-other-wrap" hidden>
-              <label for="practice-kind-other">What kind of practice?</label>
-              <input id="practice-kind-other" name="practice-kind-other" maxlength="80" autocomplete="off">
             </div>
           </fieldset>
           <fieldset class="question-card"><div class="question-head"><span class="q-number">1</span><h2>Do you have three years of complete financial statements and tax returns?</h2></div><div class="options"><div class="option"><input type="radio" id="q1a" name="q1" value="2"><label for="q1a">Yes, organized and current</label></div><div class="option"><input type="radio" id="q1b" name="q1" value="1"><label for="q1b">Some gaps or cleanup needed</label></div><div class="option"><input type="radio" id="q1c" name="q1" value="0"><label for="q1c">Not readily available</label></div></div></fieldset>

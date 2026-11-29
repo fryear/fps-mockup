@@ -127,9 +127,9 @@
     add(payload, 'zip', textOf('zip'));
     add(payload, 'goal', optionText('goal'));
     add(payload, 'practice_type', optionText('practice-type'));
-    add(payload, 'practice_kind', choiceLabel('practice-kind'));
+    add(payload, 'practice_kind', optionText('practice-kind'));
     add(payload, 'practice_kind_other', textOf('practice-kind-other'));
-    var kindValue = (document.querySelector('input[name="practice-kind"]:checked') || {}).value || '';
+    var kindValue = (document.getElementById('practice-kind') || {}).value || '';
     var softwareTyped = textOf('practice-software-other');
     var softwarePicked = optionText('practice-software');
     if (kindValue === 'other') add(payload, 'practice_software', softwareTyped);
