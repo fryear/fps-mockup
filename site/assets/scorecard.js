@@ -400,7 +400,7 @@ if (scorecard) {
     const score = document.querySelector('#fps-live-score');
     const bar = document.querySelector('#fps-live-bar');
     const list = document.querySelector('#fps-live-areas');
-    if (!count || !score || !bar || !list) return;
+    if (!count || !score || !bar) return;
     count.textContent = `${countInfo.answered} of ${countInfo.total} answered`;
     bar.style.width = `${countInfo.total ? Math.round((countInfo.answered / countInfo.total) * 100) : 0}%`;
     const shown = prepOpen ? result.runningFull : result.freeScore;
@@ -413,8 +413,8 @@ if (scorecard) {
     if (ready) ready.textContent = tone.label;
     bar.parentElement.classList.remove('is-low', 'is-mid', 'is-high');
     if (tone.level) bar.parentElement.classList.add(tone.level);
-    list.replaceChildren();
-    result.areas.forEach((area) => {
+    if (list) list.replaceChildren();
+    if (list) result.areas.forEach((area) => {
       const li = document.createElement('li');
       const name = document.createElement('span');
       name.textContent = area.label;
@@ -630,9 +630,20 @@ if (scorecard) {
     }
   }
 
-  scorecard.addEventListener('change', (event) => {
+  function onAnswer(event) {
     if (event.target === goal) syncGoal(goal, goalLive);
+    const label = event.target.closest ? event.target.closest('label') : null;
+    if (label && scorecard.contains(label)) {
+      const input = label.htmlFor ? document.getElementById(label.htmlFor) : null;
+      if (input && input.type === 'radio' && !input.checked) input.checked = true;
+    }
     render();
+  }
+  scorecard.addEventListener('change', onAnswer);
+  scorecard.addEventListener('input', onAnswer);
+  scorecard.addEventListener('click', (event) => {
+    if (!event.target.closest || !event.target.closest('label, .option, select')) return;
+    requestAnimationFrame(render);
   });
   scorecard.addEventListener('submit', (event) => event.preventDefault());
   if (goalLive) {
@@ -675,4 +686,5 @@ if (scorecard) {
   });
 
   render();
+  window.addEventListener('pageshow', render);
 }
