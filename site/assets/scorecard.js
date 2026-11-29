@@ -57,6 +57,207 @@ const ACTION_DEFS = {
   q19: { area: 'technology', order: 19, title: 'Finish a HIPAA risk assessment, test backups, and note the cybersecurity steps from the last 12 months.', who: 'Owner + dental IT partner', doneWhen: 'The risk assessment, a backup test, and the cybersecurity notes are from the last 12 months.', windowLabel: '30–60 days', estimate: 'about 1–2 months', days: 60, optional: true },
 };
 const TECH_NOTE = 'DSO buyers move every practice onto their own systems. Old computers, scattered software, and unclear data become a price cut in diligence.';
+const SOFTWARE_LISTS = {
+  dental: ['Dentrix', 'Eaglesoft', 'Open Dental', 'Curve', 'Denticon', 'Dentrix Ascend', 'tab32', 'Other'],
+  veterinary: ['AVImark', 'Cornerstone (IDEXX)', 'ezyVet', 'Impromed', 'Shepherd', 'Digitail', 'Covetrus Pulse', 'Other'],
+  chiropractic: ['ChiroTouch', 'Jane', 'ChiroFusion', 'Genesis Chiropractic Software', 'Eclipse', 'Other'],
+  medical: ['athenahealth', 'eClinicalWorks', 'NextGen', 'ModMed', 'AdvancedMD', 'Epic', 'Kareo/Tebra', 'Other'],
+};
+const KIND_COPY = {
+  dental: {
+    goalGroup: 'Partner with a DSO',
+    general: 'General dentistry',
+    q7: 'Could the practice maintain patient care and revenue if you stepped away?',
+    q10: 'Have you compared private-sale, DSO affiliation, and recap options?',
+    q13: 'Align hours, services, and insurance on Google, Yelp, and Healthgrades, and tend recent reviews.',
+    q18: 'Do you see collections, new patients, hygiene, overhead, and staff cost at least monthly, in one place?',
+    q19: 'In the last 12 months, have you done a HIPAA risk assessment, checked backups, and reviewed cybersecurity?',
+    ai: 'Patients and buyers now find practices through AI assistants as well as search. These answers score that path. A weak answer becomes an action. Changing your goal can move it up or down the list. It does not hide the gap.',
+    tech: TECH_NOTE,
+    valueNeed: 'General dentistry',
+    nppes: 'Nearby dentists and specialists.',
+    cbp: 'Number and size of dental offices.',
+    oews: 'Local pay for hygienists, assistants and dentists.',
+    qcew: 'Local dental job and wage trends.',
+    q6title: 'Measure owner production against associate and hygiene production, then write a coverage and retention plan.',
+    q6done: 'Owner, associate, and hygiene output are measured, and a coverage and retention plan is written.',
+    q9title: 'Compare a sale to an individual dentist, a DSO, and a PE recap on cash, equity, work term, and control.',
+    q9done: 'Individual, DSO, and PE paths are compared on cash, equity, work term, and control.',
+    q18title: 'Put collections, new patients, hygiene, overhead, and staff cost on one monthly page.',
+    itWho: 'dental IT partner',
+    softwareLabel: 'Which main practice software do you use?',
+  },
+  veterinary: {
+    goalGroup: 'Partner with a corporate group',
+    general: 'General practice',
+    q7: 'Could the practice maintain client and patient care and revenue if you stepped away?',
+    q10: 'Have you compared a private sale, a corporate group, and a recap?',
+    q13: 'Align hours, services, and insurance on Google, Yelp, and your main directory, and tend recent reviews.',
+    q18: 'Do you see collections, new clients, wellness visits, overhead, and staff cost at least monthly, in one place?',
+    q19: 'In the last 12 months, have you reviewed privacy, checked backups, and reviewed cybersecurity?',
+    q13title: 'Align hours, services, and insurance on Google, Yelp, and your main directory, and tend recent reviews.',
+    q15titleLow: 'Quick win: plan upgrades, and check Windows 11 and privacy readiness.',
+    q15done: 'Office computers are mostly 2 years or newer, or a replacement date is set. Windows 11 and privacy readiness are checked.',
+    q19title: 'Review privacy, test backups, and note the cybersecurity steps from the last 12 months.',
+    q19done: 'The privacy review, a backup test, and the cybersecurity notes are from the last 12 months.',
+    ai: 'Clients, patients, and buyers now find practices through AI assistants as well as search. These answers score that path. A weak answer becomes an action. Changing your goal can move it up or down the list. It does not hide the gap.',
+    tech: 'Corporate buyers move every practice onto their own systems. Old computers, scattered software, and unclear data can become a price cut in diligence.',
+    valueNeed: 'General practice',
+    nppes: 'Nearby veterinarians and specialists.',
+    cbp: 'Number and size of veterinary offices.',
+    oews: 'Local pay for veterinarians, technicians, and assistants.',
+    qcew: 'Local veterinary job and wage trends.',
+    q6title: 'Measure owner production against associate vet and technician production, then write a coverage and retention plan.',
+    q6done: 'Owner, associate, and technician output are measured, and a coverage and retention plan is written.',
+    q9title: 'Compare a sale to an individual vet, a corporate group, and a recap on cash, equity, work term, and control.',
+    q9done: 'Individual vet, corporate group, and recap paths are compared on cash, equity, work term, and control.',
+    q18title: 'Put collections, new clients, wellness visits, overhead, and staff cost on one monthly page.',
+    itWho: 'IT partner',
+    softwareLabel: 'Which main practice software do you use?',
+  },
+  chiropractic: {
+    goalGroup: 'Partner with a group',
+    general: 'General practice',
+    q7: 'Could the practice maintain patient care and revenue if you stepped away?',
+    q10: 'Have you compared a private sale, joining a group, and a recap?',
+    q13: 'Align hours, services, and insurance on Google, Yelp, and Healthgrades, and tend recent reviews.',
+    q18: 'Do you see collections, new patients, recall visits, overhead, and staff cost at least monthly, in one place?',
+    q19: 'In the last 12 months, have you done a HIPAA risk assessment, checked backups, and reviewed cybersecurity?',
+    ai: 'Patients and buyers now find practices through AI assistants as well as search. These answers score that path. A weak answer becomes an action. Changing your goal can move it up or down the list. It does not hide the gap.',
+    tech: 'Group buyers move every practice onto their own systems. Old computers, scattered software, and unclear data can become a price cut in diligence.',
+    valueNeed: 'General practice',
+    nppes: 'Nearby chiropractors.',
+    cbp: 'Number and size of chiropractic offices.',
+    oews: 'Local pay for chiropractors and assistants.',
+    qcew: 'Local chiropractic job and wage trends.',
+    q6title: 'Measure owner production against associate production and recall visits, then write a coverage and retention plan.',
+    q6done: 'Owner and associate output, and recall visits, are measured, and a coverage and retention plan is written.',
+    q9title: 'Compare a sale to an individual chiropractor, a group, and a recap on cash, equity, work term, and control.',
+    q9done: 'Individual, group, and recap paths are compared on cash, equity, work term, and control.',
+    q18title: 'Put collections, new patients, recall visits, overhead, and staff cost on one monthly page.',
+    itWho: 'IT partner',
+    softwareLabel: 'Which main practice software do you use?',
+  },
+  medical: {
+    goalGroup: 'Partner with a group',
+    general: 'General practice',
+    q7: 'Could the practice maintain patient care and revenue if you stepped away?',
+    q10: 'Have you compared a private sale, joining a group, and a recap?',
+    q13: 'Align hours, services, and insurance on Google, Yelp, and Healthgrades, and tend recent reviews.',
+    q18: 'Do you see collections, new patients, follow-up visits, overhead, and staff cost at least monthly, in one place?',
+    q19: 'In the last 12 months, have you done a HIPAA risk assessment, checked backups, and reviewed cybersecurity?',
+    ai: 'Patients and buyers now find practices through AI assistants as well as search. These answers score that path. A weak answer becomes an action. Changing your goal can move it up or down the list. It does not hide the gap.',
+    tech: 'Group buyers move every practice onto their own systems. Old computers, scattered software, and unclear data can become a price cut in diligence.',
+    valueNeed: 'General practice',
+    nppes: 'Nearby physicians and specialists.',
+    cbp: 'Number and size of medical offices.',
+    oews: 'Local pay for physicians, nurses, and assistants.',
+    qcew: 'Local medical job and wage trends.',
+    q6title: 'Measure owner production against associate production and follow-up visits, then write a coverage and retention plan.',
+    q6done: 'Owner and associate output, and follow-up visits, are measured, and a coverage and retention plan is written.',
+    q9title: 'Compare a sale to an individual doctor, a group, and a recap on cash, equity, work term, and control.',
+    q9done: 'Individual, group, and recap paths are compared on cash, equity, work term, and control.',
+    q18title: 'Put collections, new patients, follow-up visits, overhead, and staff cost on one monthly page.',
+    itWho: 'IT partner',
+    softwareLabel: 'Which main practice software do you use?',
+  },
+  other: {
+    goalGroup: 'Partner with a group',
+    general: 'General practice',
+    q7: 'Could the practice maintain client care and revenue if you stepped away?',
+    q10: 'Have you compared a private sale, joining a group, and a recap?',
+    q13: 'Align hours, services, and insurance on Google, Yelp, and your other listings, and tend recent reviews.',
+    q18: 'Do you see collections, new clients, recurring visits, overhead, and staff cost at least monthly, in one place?',
+    q19: 'In the last 12 months, have you reviewed privacy, checked backups, and reviewed cybersecurity?',
+    q13title: 'Align hours, services, and insurance on Google, Yelp, and your other listings, and tend recent reviews.',
+    q15titleLow: 'Quick win: plan upgrades, and check Windows 11 and privacy readiness.',
+    q15done: 'Office computers are mostly 2 years or newer, or a replacement date is set. Windows 11 and privacy readiness are checked.',
+    q19title: 'Review privacy, test backups, and note the cybersecurity steps from the last 12 months.',
+    q19done: 'The privacy review, a backup test, and the cybersecurity notes are from the last 12 months.',
+    ai: 'Clients and buyers now find practices through AI assistants as well as search. These answers score that path. A weak answer becomes an action. Changing your goal can move it up or down the list. It does not hide the gap.',
+    tech: 'Group buyers move every practice onto their own systems. Old computers, scattered software, and unclear data can become a price cut in diligence.',
+    valueNeed: 'General practice',
+    nppes: 'Nearby providers in your field.',
+    cbp: 'Number and size of offices in your field.',
+    oews: 'Local pay for providers and assistants in your field.',
+    qcew: 'Local job and wage trends in your field.',
+    q6title: 'Measure owner production against associate production and recurring visits, then write a coverage and retention plan.',
+    q6done: 'Owner and associate output, and recurring visits, are measured, and a coverage and retention plan is written.',
+    q9title: 'Compare a sale to an individual provider, a group, and a recap on cash, equity, work term, and control.',
+    q9done: 'Individual, group, and recap paths are compared on cash, equity, work term, and control.',
+    q18title: 'Put collections, new clients, recurring visits, overhead, and staff cost on one monthly page.',
+    itWho: 'IT partner',
+    softwareLabel: 'Name the main software you use.',
+  },
+};
+
+function softwareAnswer() {
+  const kind = practiceKind();
+  const typed = ((document.getElementById('practice-software-other') || {}).value || '').trim();
+  if (kind === 'other') return typed;
+  const select = document.getElementById('practice-software');
+  const selected = select ? select.value : '';
+  if (selected === 'Other') return typed || selected;
+  return selected;
+}
+
+function practiceKind() {
+  const checked = document.querySelector('input[name="practice-kind"]:checked');
+  return checked && KIND_COPY[checked.value] ? checked.value : 'dental';
+}
+
+function applyPracticeKind(kind) {
+  const copy = KIND_COPY[kind] || KIND_COPY.dental;
+  const set = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  document.querySelectorAll('#goal option[value="dso"], #goal-live option[value="dso"]').forEach((option) => {
+    option.textContent = copy.goalGroup;
+  });
+  const general = document.querySelector('#practice-type option[value="general"]');
+  if (general) general.textContent = copy.general;
+  set('q7-heading', copy.q7);
+  set('q10-heading', copy.q10);
+  set('q13-heading', copy.q13);
+  set('q18-heading', copy.q18);
+  set('q19-heading', copy.q19);
+  set('ai-help', copy.ai);
+  set('tech-help', copy.tech);
+  set('tech-note', copy.tech);
+  set('src-nppes', copy.nppes);
+  set('src-cbp', copy.cbp);
+  set('src-oews', copy.oews);
+  set('src-qcew', copy.qcew);
+  set('software-label', copy.softwareLabel);
+  const otherWrap = document.getElementById('practice-kind-other-wrap');
+  if (otherWrap) otherWrap.hidden = kind !== 'other';
+  const select = document.getElementById('practice-software');
+  const typed = document.getElementById('practice-software-other');
+  if (!select || !typed) return copy;
+  const previous = select.value;
+  if (kind === 'other') {
+    select.hidden = true;
+    typed.hidden = false;
+    return copy;
+  }
+  select.hidden = false;
+  const names = SOFTWARE_LISTS[kind] || SOFTWARE_LISTS.dental;
+  select.replaceChildren();
+  const blank = document.createElement('option');
+  blank.value = '';
+  blank.textContent = 'Choose one';
+  select.append(blank);
+  names.forEach((name) => {
+    const option = document.createElement('option');
+    option.value = name;
+    option.textContent = name;
+    select.append(option);
+  });
+  if ([...select.options].some((option) => option.value === previous)) select.value = previous;
+  typed.hidden = select.value !== 'Other';
+  return copy;
+}
 
 function parseCollections(raw) {
   if (raw == null) return null;
@@ -199,6 +400,7 @@ function computeReadiness(input) {
   const leaseIsWeakest = complete && leaseDetailApplies && scores.q5 != null && scores.q5 < 2 && Object.entries(scores).every(([id, value]) => id === 'q5' || value == null || scores.q5 <= value);
 
   const goalWeights = GOAL_WEIGHTS[input.goal] || null;
+  const kindCopy = KIND_COPY[input.practiceKind] || KIND_COPY.dental;
   const weak = Object.keys(ACTION_DEFS).filter((id) => (scores[id] === 0 || scores[id] === 1) && !(id === 'q5' && !leaseDetailApplies)).map((id) => {
     const def = ACTION_DEFS[id];
     const label = labels[id] ? `You answered “${labels[id]}.”` : 'This answer is still a gap.';
@@ -207,10 +409,10 @@ function computeReadiness(input) {
       score: scores[id],
       area: def.area,
       order: def.order,
-      title: scores[id] === 0 && def.titleLow ? def.titleLow : def.title,
+      title: scores[id] === 0 && (kindCopy[id + 'titleLow'] || def.titleLow) ? (kindCopy[id + 'titleLow'] || def.titleLow) : (kindCopy[id + 'title'] || def.title),
       why: label,
-      who: def.who,
-      doneWhen: def.doneWhen,
+      who: def.who.replace('dental IT partner', kindCopy.itWho),
+      doneWhen: kindCopy[id + 'done'] || def.doneWhen.replace('dental IT partner', kindCopy.itWho),
       windowLabel: def.windowLabel,
       estimate: def.estimate,
       days: def.days,
@@ -244,7 +446,7 @@ function computeReadiness(input) {
 
   const amount = parseCollections(input.collections);
   const missing = [];
-  if (input.practiceType !== 'general') missing.push('General dentistry selected');
+  if (input.practiceType !== 'general') missing.push(`${kindCopy.valueNeed} selected`);
   if (input.state !== 'AZ') missing.push('Arizona selected');
   if (ownsBuilding) {
     // An owned building is not a lease-term gap.
@@ -353,7 +555,8 @@ if (scorecard) {
       state: practiceState ? practiceState.value : '',
       collections: collections ? collections.value : '',
       occupancy: (scorecard.querySelector('input[name="occupancy"]:checked') || {}).value || '',
-      software: (document.querySelector('#practice-software') || {}).value || '',
+      practiceKind: practiceKind(),
+      software: softwareAnswer(),
     };
   }
 
@@ -429,6 +632,7 @@ if (scorecard) {
   }
 
   function render() {
+    applyPracticeKind(practiceKind());
     const model = currentInput();
     const result = computeReadiness(model);
     const prepOpen = followupOpen();

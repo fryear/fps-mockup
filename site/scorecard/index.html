@@ -8,19 +8,19 @@
 	
 <!-- Search Engine Optimization by Rank Math - https://rankmath.com/ -->
 <title>Seller Scorecard | Frye Practice Sales</title>
-<meta name="description" content="Seller Scorecard: a private readiness check for dental practice owners. Name, email, and cell phone are required before the result is shown.">
+<meta name="description" content="Seller Scorecard: a private readiness check for dental practice owners. Also for veterinary, chiropractic, medical, and other practices. Name, email, and cell phone are required before the result is shown.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="../index.html">
 <meta property="og:locale" content="en_US">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Seller Scorecard | Frye Practice Sales">
-<meta property="og:description" content="Seller Scorecard: a private readiness check for dental practice owners.">
+<meta property="og:description" content="Seller Scorecard: a private readiness check for dental practice owners. Also for veterinary, chiropractic, medical, and other practices.">
 <meta property="og:url" content="https://fryepracticesales.com/">
 <meta property="og:site_name" content="Frye Practice Sales">
 <meta property="og:updated_time" content="2026-10-29T17:29:28-07:00">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Seller Scorecard | Frye Practice Sales">
-<meta name="twitter:description" content="Seller Scorecard: a private readiness check for dental practice owners.">
+<meta name="twitter:description" content="Seller Scorecard: a private readiness check for dental practice owners. Also for veterinary, chiropractic, medical, and other practices.">
 <meta name="twitter:label1" content="Written by">
 <meta name="twitter:data1" content="dummyuser">
 <meta name="twitter:label2" content="Time to read">
@@ -935,7 +935,7 @@ body.admin-bar header.site-header {
 			</div>
 </header>
 
-<main class="fps-page fps-score"><h1>Seller Scorecard</h1><p class="scorecard-lead">A private check for owners getting ready to sell. Your first name, last name, email, and cell phone are required before the result is shown.</p><div class="fps-score"><div class="fps-score-main"><form action="#" method="get" onsubmit="return false" id="scorecard" autocomplete="off" aria-label="Seller Scorecard">
+<main class="fps-page fps-score"><h1>Seller Scorecard</h1><p class="scorecard-lead">A private check for owners getting ready to sell. Also for veterinary, chiropractic, medical, and other practices. Your first name, last name, email, and cell phone are required before the result is shown.</p><div class="fps-score"><div class="fps-score-main"><form action="#" method="get" onsubmit="return false" id="scorecard" autocomplete="off" aria-label="Seller Scorecard">
           <fieldset class="question-card" id="contact-gate"><div class="eyebrow">Required</div><h2>Your name and cell phone</h2><p class="small">These are required before you can see or email your Seller Scorecard. Your details go only to Frye Practice Sales. We don't sell or share them.</p><div class="setup-grid"><div class="field"><label for="gate-first">First name</label><input id="gate-first" name="first_name" autocomplete="given-name" required></div><div class="field"><label for="gate-last">Last name</label><input id="gate-last" name="last_name" autocomplete="family-name" required></div><div class="field"><label for="gate-email">Email</label><input id="gate-email" name="email" type="email" autocomplete="email" inputmode="email" required></div><div class="field"><label for="gate-phone">Cell phone</label><input id="gate-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div></div><p id="gate-error" class="fps-gate-error" hidden></p></fieldset>
           <fieldset class="question-card" id="setup">
             <div class="eyebrow">Your situation</div>
@@ -970,16 +970,32 @@ body.admin-bar header.site-header {
               </div>
             </div>
           </fieldset>
+          <fieldset class="question-card" id="practice-kind-card">
+            <div class="eyebrow">Required</div>
+            <h2>What kind of practice do you own?</h2>
+            <p class="small">This does not change your score. It changes the words and the software list.</p>
+            <div class="options">
+              <div class="option"><input type="radio" id="kind-dental" name="practice-kind" value="dental"><label for="kind-dental">Dental</label></div>
+              <div class="option"><input type="radio" id="kind-veterinary" name="practice-kind" value="veterinary"><label for="kind-veterinary">Veterinary</label></div>
+              <div class="option"><input type="radio" id="kind-chiropractic" name="practice-kind" value="chiropractic"><label for="kind-chiropractic">Chiropractic</label></div>
+              <div class="option"><input type="radio" id="kind-medical" name="practice-kind" value="medical"><label for="kind-medical">Medical</label></div>
+              <div class="option"><input type="radio" id="kind-other" name="practice-kind" value="other"><label for="kind-other">Other</label></div>
+            </div>
+            <div class="field" id="practice-kind-other-wrap" hidden>
+              <label for="practice-kind-other">What kind of practice?</label>
+              <input id="practice-kind-other" name="practice-kind-other" maxlength="80" autocomplete="off">
+            </div>
+          </fieldset>
           <fieldset class="question-card"><div class="question-head"><span class="q-number">1</span><h2>Do you have three years of complete financial statements and tax returns?</h2></div><div class="options"><div class="option"><input type="radio" id="q1a" name="q1" value="2"><label for="q1a">Yes, organized and current</label></div><div class="option"><input type="radio" id="q1b" name="q1" value="1"><label for="q1b">Some gaps or cleanup needed</label></div><div class="option"><input type="radio" id="q1c" name="q1" value="0"><label for="q1c">Not readily available</label></div></div></fieldset>
           <fieldset class="question-card"><div class="question-head"><span class="q-number">2</span><h2>Can you clearly separate owner-specific and one-time costs from practice earnings?</h2></div><div class="options"><div class="option"><input type="radio" id="q2a" name="q2" value="2"><label for="q2a">Yes, with support</label></div><div class="option"><input type="radio" id="q2b" name="q2" value="1"><label for="q2b">Partly</label></div><div class="option"><input type="radio" id="q2c" name="q2" value="0"><label for="q2c">Not yet</label></div></div></fieldset>
           <fieldset class="question-card"><div class="question-head"><span class="q-number">3</span><h2>Do you track monthly collections, overhead, and profit against a plan?</h2></div><div class="options"><div class="option"><input type="radio" id="q3a" name="q3" value="2"><label for="q3a">Yes, consistently</label></div><div class="option"><input type="radio" id="q3b" name="q3" value="1"><label for="q3b">Occasionally</label></div><div class="option"><input type="radio" id="q3c" name="q3" value="0"><label for="q3c">No regular review</label></div></div></fieldset>
           <fieldset class="question-card"><div class="question-head"><span class="q-number">4</span><h2>Do you understand your payer mix and any concentration or reimbursement risks?</h2></div><div class="options"><div class="option"><input type="radio" id="q4a" name="q4" value="2"><label for="q4a">Yes, clearly documented</label></div><div class="option"><input type="radio" id="q4b" name="q4" value="1"><label for="q4b">General understanding</label></div><div class="option"><input type="radio" id="q4c" name="q4" value="0"><label for="q4c">Not reviewed recently</label></div></div></fieldset>
           <fieldset class="question-card" id="occupancy-question"><div class="question-head"><span class="q-number">5</span><h2>Do you own or lease your office space?</h2></div><div class="options"><div class="option"><input type="radio" id="q5own" name="occupancy" value="own"><label for="q5own">Own the building</label></div><div class="option"><input type="radio" id="q5lease" name="occupancy" value="lease"><label for="q5lease">Lease</label></div><div class="option"><input type="radio" id="q5unsure" name="occupancy" value="unsure"><label for="q5unsure">Not sure</label></div></div><p id="own-note" class="small" hidden>Owning the real estate can be sold or leased back to the buyer. A Frye Practice Sales broker can walk through those options with you.</p></fieldset>
           <fieldset class="question-card" id="lease-detail" hidden><div class="question-head"><span class="q-number">6</span><h2>Is your lease assignable, with enough term and options for a new owner?</h2></div><div class="options"><div class="option"><input type="radio" id="q5a" name="q5" value="2"><label for="q5a">Yes, terms are clear</label></div><div class="option"><input type="radio" id="q5b" name="q5" value="1"><label for="q5b">Needs review or discussion</label></div><div class="option"><input type="radio" id="q5c" name="q5" value="0"><label for="q5c">Uncertain or near expiry</label></div></div></fieldset>
-          <fieldset class="question-card"><div class="question-head"><span class="q-number">7</span><h2>Could the practice maintain patient care and revenue if you stepped away?</h2></div><div class="options"><div class="option"><input type="radio" id="q6a" name="q6" value="2"><label for="q6a">Yes, with minimal disruption</label></div><div class="option"><input type="radio" id="q6b" name="q6" value="1"><label for="q6b">With some disruption</label></div><div class="option"><input type="radio" id="q6c" name="q6" value="0"><label for="q6c">Highly owner-dependent</label></div></div></fieldset>
+          <fieldset class="question-card"><div class="question-head"><span class="q-number">7</span><h2 id="q7-heading">Could the practice maintain patient care and revenue if you stepped away?</h2></div><div class="options"><div class="option"><input type="radio" id="q6a" name="q6" value="2"><label for="q6a">Yes, with minimal disruption</label></div><div class="option"><input type="radio" id="q6b" name="q6" value="1"><label for="q6b">With some disruption</label></div><div class="option"><input type="radio" id="q6c" name="q6" value="0"><label for="q6c">Highly owner-dependent</label></div></div></fieldset>
           <fieldset class="question-card"><div class="question-head"><span class="q-number">8</span><h2>Are team roles, compensation, and key employment arrangements documented?</h2></div><div class="options"><div class="option"><input type="radio" id="q7a" name="q7" value="2"><label for="q7a">Yes, current and clear</label></div><div class="option"><input type="radio" id="q7b" name="q7" value="1"><label for="q7b">Partly documented</label></div><div class="option"><input type="radio" id="q7c" name="q7" value="0"><label for="q7c">Mostly informal</label></div></div></fieldset>
           <fieldset class="question-card"><div class="question-head"><span class="q-number">9</span><h2>Are your core systems and reports consistent and easy for a buyer to review?</h2></div><div class="options"><div class="option"><input type="radio" id="q8a" name="q8" value="2"><label for="q8a">Yes, reliable reporting</label></div><div class="option"><input type="radio" id="q8b" name="q8" value="1"><label for="q8b">Some manual work</label></div><div class="option"><input type="radio" id="q8c" name="q8" value="0"><label for="q8c">Difficult to assemble</label></div></div></fieldset>
-          <fieldset class="question-card"><div class="question-head"><span class="q-number">10</span><h2>Have you compared private-sale, DSO affiliation, and recap options?</h2></div><div class="options"><div class="option"><input type="radio" id="q9a" name="q9" value="2"><label for="q9a">Yes, with clear criteria</label></div><div class="option"><input type="radio" id="q9b" name="q9" value="1"><label for="q9b">Initial exploration only</label></div><div class="option"><input type="radio" id="q9c" name="q9" value="0"><label for="q9c">Not yet</label></div></div></fieldset>
+          <fieldset class="question-card"><div class="question-head"><span class="q-number">10</span><h2 id="q10-heading">Have you compared private-sale, DSO affiliation, and recap options?</h2></div><div class="options"><div class="option"><input type="radio" id="q9a" name="q9" value="2"><label for="q9a">Yes, with clear criteria</label></div><div class="option"><input type="radio" id="q9b" name="q9" value="1"><label for="q9b">Initial exploration only</label></div><div class="option"><input type="radio" id="q9c" name="q9" value="0"><label for="q9c">Not yet</label></div></div></fieldset>
           <fieldset class="question-card"><div class="question-head"><span class="q-number">11</span><h2>Do you have a written transition plan and a target timeline?</h2></div><div class="options"><div class="option"><input type="radio" id="q10a" name="q10" value="2"><label for="q10a">Yes, both are defined</label></div><div class="option"><input type="radio" id="q10b" name="q10" value="1"><label for="q10b">Timeline, but limited plan</label></div><div class="option"><input type="radio" id="q10c" name="q10" value="0"><label for="q10c">Neither is defined</label></div></div></fieldset>
           <div id="call-prep" hidden>
             <h2>Help us prepare for your call</h2>
@@ -987,7 +1003,7 @@ body.admin-bar header.site-header {
           <fieldset class="question-card" id="ai-visibility">
             <div class="eyebrow">Sixth area</div>
             <h2>AI and online visibility</h2>
-            <p class="small">Patients and buyers now find practices through AI assistants as well as search. These answers score that path. A weak answer becomes an action. Changing your goal can move it up or down the list. It does not hide the gap.</p>
+            <p class="small" id="ai-help">Patients and buyers now find practices through AI assistants as well as search. These answers score that path. A weak answer becomes an action. Changing your goal can move it up or down the list. It does not hide the gap.</p>
           </fieldset>
           <fieldset class="question-card">
             <div class="question-head"><span class="q-number">12</span><h2>Has the practice claimed its Google Business Profile?</h2></div>
@@ -1004,22 +1020,21 @@ body.admin-bar header.site-header {
           <fieldset class="question-card" id="technology-data">
             <div class="eyebrow">Seventh area</div>
             <h2>Technology and data</h2>
-            <p class="small">DSO buyers move every practice onto their own systems. Old computers, scattered software, and unclear data can become a price cut in diligence.</p>
+            <p class="small" id="tech-help">DSO buyers move every practice onto their own systems. Old computers, scattered software, and unclear data can become a price cut in diligence.</p>
             <div class="field">
-              <label for="practice-software">Which main practice software do you use?</label>
+              <label for="practice-software" id="software-label">Which main practice software do you use?</label>
               <select id="practice-software" name="practice-software">
                 <option value="">Choose one</option>
                 <option value="Dentrix">Dentrix</option>
-                <option value="Dentrix Ascend">Dentrix Ascend</option>
                 <option value="Eaglesoft">Eaglesoft</option>
                 <option value="Open Dental">Open Dental</option>
-                <option value="Curve Dental">Curve Dental</option>
+                <option value="Curve">Curve</option>
                 <option value="Denticon">Denticon</option>
-                <option value="Dolphin">Dolphin (ortho)</option>
-                <option value="OMSVision / WinOMS">OMSVision / WinOMS (oral surgery)</option>
+                <option value="Dentrix Ascend">Dentrix Ascend</option>
+                <option value="tab32">tab32</option>
                 <option value="Other">Other</option>
-                <option value="Not sure">Not sure</option>
               </select>
+              <input id="practice-software-other" name="practice-software-other" maxlength="80" autocomplete="off" placeholder="Name the software" hidden>
             </div>
           </fieldset>
           <fieldset class="question-card">
@@ -1032,15 +1047,15 @@ body.admin-bar header.site-header {
           </fieldset>
           <fieldset class="question-card">
             <div class="question-head"><span class="q-number">17</span><h2>What do you pay your outside IT provider each month, and do you know what they do for it?</h2></div>
-            <p class="small"><span class="wip wip-gap" id="wip-356" data-type="gap" data-owner="Andrew" data-item="IT monthly cost" data-decision="Reword this as one dental IT consultant’s estimate, not a stated fact?">Many offices pay about $500 to $2,000 a month.</span></p>
+            <p class="small"><span class="wip wip-gap" id="wip-356" data-type="gap" data-owner="Andrew" data-item="IT monthly cost" data-decision="Reword this as one IT consultant’s estimate, not a stated fact?">Many offices pay about $500 to $2,000 a month.</span></p>
             <div class="options"><div class="option"><input type="radio" id="q17a" name="q17" value="2"><label for="q17a">We know the monthly fee and what it covers</label></div><div class="option"><input type="radio" id="q17b" name="q17" value="1"><label for="q17b">We pay someone, but the work is unclear</label></div><div class="option"><input type="radio" id="q17c" name="q17" value="0"><label for="q17c">We do not have outside IT, or we do not know the cost</label></div></div>
           </fieldset>
           <fieldset class="question-card">
-            <div class="question-head"><span class="q-number">18</span><h2>Do you see collections, new patients, hygiene, overhead, and staff cost at least monthly, in one place?</h2></div>
+            <div class="question-head"><span class="q-number">18</span><h2 id="q18-heading">Do you see collections, new patients, hygiene, overhead, and staff cost at least monthly, in one place?</h2></div>
             <div class="options"><div class="option"><input type="radio" id="q18a" name="q18" value="2"><label for="q18a">Yes. We review them together every month</label></div><div class="option"><input type="radio" id="q18b" name="q18" value="1"><label for="q18b">We see some of them, but not every month or not together</label></div><div class="option"><input type="radio" id="q18c" name="q18" value="0"><label for="q18c">No. We pull numbers only when we need them</label></div></div>
           </fieldset>
           <fieldset class="question-card">
-            <div class="question-head"><span class="q-number">19</span><h2>In the last 12 months, have you done a HIPAA risk assessment, checked backups, and reviewed cybersecurity?</h2></div>
+            <div class="question-head"><span class="q-number">19</span><h2 id="q19-heading">In the last 12 months, have you done a HIPAA risk assessment, checked backups, and reviewed cybersecurity?</h2></div>
             <p class="small">Optional. It counts if you answer it. The score does not wait on it.</p>
             <div class="options"><div class="option"><input type="radio" id="q19a" name="q19" value="2"><label for="q19a">Yes. All three were done in the last 12 months</label></div><div class="option"><input type="radio" id="q19b" name="q19" value="1"><label for="q19b">Some of it, or we are not sure it is current</label></div><div class="option"><input type="radio" id="q19c" name="q19" value="0"><label for="q19c">No, or not in the last 12 months</label></div></div>
           </fieldset>
@@ -1099,11 +1114,11 @@ body.admin-bar header.site-header {
             <h2><span class="wip wip-gap" id="wip-357" data-type="gap" data-owner="Andrew" data-item="Market snapshot" data-decision="When does the local market snapshot stop being coming soon?">Local market snapshot (coming soon)</span></h2>
             <p>These five free public sources are the ones a later version could use. This mockup does not pull them in, and it shows no market numbers.</p>
             <ol class="source-list">
-              <li><strong>NPPES NPI Registry (CMS).</strong> Nearby dentists and specialists.</li>
+              <li><strong>NPPES NPI Registry (CMS).</strong> <span id="src-nppes">Nearby dentists and specialists.</span></li>
               <li><strong>Census American Community Survey.</strong> Local population, age and income.</li>
-              <li><strong>Census County Business Patterns.</strong> Number and size of dental offices.</li>
-              <li><strong>BLS Occupational Wages (OEWS).</strong> Local pay for hygienists, assistants and dentists.</li>
-              <li><strong>BLS Quarterly Census of Employment and Wages (QCEW).</strong> Local dental job and wage trends.</li>
+              <li><strong>Census County Business Patterns.</strong> <span id="src-cbp">Number and size of dental offices.</span></li>
+              <li><strong>BLS Occupational Wages (OEWS).</strong> <span id="src-oews">Local pay for hygienists, assistants and dentists.</span></li>
+              <li><strong>BLS Quarterly Census of Employment and Wages (QCEW).</strong> <span id="src-qcew">Local dental job and wage trends.</span></li>
             </ol>
             <p id="zip-note" class="small">ZIP is optional. This page does not look it up or send it.</p>
           </article>

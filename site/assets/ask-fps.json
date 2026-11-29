@@ -11,7 +11,7 @@
     {
       "id": "scorecard",
       "keywords": ["scorecard", "readiness", "how ready", "self-check", "free score", "buyer ready"],
-      "text": "The free Seller Scorecard scores five areas: financial, revenue and payer, lease and premises, team and owner dependence, and systems and transition. You get ranked gaps and a planning window. There is no overall score yet. After you book a free 20-minute call, you answer the rest. Then you see all seven areas and one overall score. Your first name, last name, email, and cell phone are required before the result is shown. Details go only to Frye Practice Sales.",
+      "text": "The free Seller Scorecard scores five areas: financial, revenue and payer, lease and premises, team and owner dependence, and systems and transition. It is written for dental owners, and also for veterinary, chiropractic, medical, and other practices. You get ranked gaps and a planning window. The free score is out of 100. After you book a free 20-minute call, you answer the rest. Then you see all seven areas and one overall score. Your first name, last name, email, and cell phone are required before the result is shown. Details go only to Frye Practice Sales.",
       "links": ["scorecard"]
     },
     {
@@ -59,7 +59,7 @@
     {
       "id": "tech-data",
       "keywords": ["technology", "tech stack", "tech data", "data readiness", "dentrix", "eaglesoft", "open dental", "dentally", "computers", "operating system", "it provider", "software subscription", "hipaa", "cybersecurity", "backups"],
-      "text": "Technology and data is not in the free score. It opens after you book a free 20-minute call, with the AI and online visibility questions. It asks which software you use, such as Dentrix, Dentrix Ascend, Eaglesoft, Open Dental, Curve Dental, or Denticon, whether that software is cloud-based or on a server in the office, and how old the office computers are. Newer computers and cloud software score higher. Computers older than 5 years point to a quick win: plan upgrades, and check Windows 11 and HIPAA readiness. It also asks about the monthly IT fee and whether key numbers are in one place each month. The last question, on HIPAA, backups, and cybersecurity, is optional. When you finish, you see all seven areas and one overall score. DSO buyers move every practice onto their own systems. Old computers and unclear data can become a price cut in diligence.",
+      "text": "Technology and data is not in the free score. It opens after you book a free 20-minute call, with the AI and online visibility questions. The software list matches the practice type. Dental lists include Dentrix and Eaglesoft. Veterinary lists include AVImark and ezyVet. It also asks whether that software is cloud-based or on a server, and how old the office computers are. Newer computers and cloud software score higher. The last question, on privacy, backups, and cybersecurity, is optional. When you finish, you see all seven areas and one overall score.",
       "links": ["advisor", "scorecard", "advisory"]
     },
     {
@@ -89,7 +89,7 @@
     {
       "id": "team",
       "keywords": ["team", "associate", "hygiene", "owner dependent", "staffing"],
-      "text": "Buyers look at whether care and collections continue if the owner steps back. Measuring owner, associate, and hygiene production, and writing a coverage plan, is one of the longer scorecard actions.",
+      "text": "Buyers look at whether care and collections continue if the owner steps back. Measuring owner production against associates and recurring visits, such as hygiene in a dental office, and writing a coverage plan, is one of the longer scorecard actions.",
       "links": ["scorecard", "sellers"]
     },
     {
