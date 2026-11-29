@@ -41,7 +41,7 @@ main.fps-page.fps-score { display: block; }
 .fps-score-main { min-width: 0; width: 100%; }
 .fps-page > .fps-score { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; align-items: start; }
 #scorecard, #results { width: 100%; }
-.fps-score .question-card, .fps-score .window-card, .fps-score .value-card, .fps-score .snapshot-card, .fps-score .compare-card, .fps-score .action-card { background:#fff; border:1px solid #dce4ec; border-radius:12px; padding:18px; margin:0 0 12px; }
+.fps-score .question-card, .fps-score .window-card, .fps-score .snapshot-card, .fps-score .compare-card, .fps-score .action-card { background:#fff; border:1px solid #dce4ec; border-radius:12px; padding:18px; margin:0 0 12px; }
 .fps-score h2 { font-size:1.25rem; }
 .fps-score .setup-grid, .fps-score .compare-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 .fps-score label { display:block; font-size:12px; font-weight:700; margin-bottom:4px; }
@@ -124,7 +124,6 @@ main.fps-page.fps-score { display: block; }
 .fps-score .result-toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin:8px 0; }
 .fps-score .result-toolbar .field { min-width:200px; flex:1; }
 .fps-score .compare-grid ul { padding-left:18px; }
-.fps-score .value-figures { font-size:1.6rem; color:#141B38; font-weight:700; }
 @media (max-width: 900px) {
   .fps-steps, .fps-steps:has(> .fps-step), .fps-offer, .fps-page > .fps-score, .fps-score, .fps-score .setup-grid, .fps-score .compare-grid, .fps-score .options { grid-template-columns: 1fr; }
   .fps-page > .fps-score { display: flex; flex-direction: column; }

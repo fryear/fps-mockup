@@ -983,6 +983,18 @@ body.admin-bar header.site-header {
                 <select id="practice-state" name="practice-state"><option value="">Choose one</option><option value="AL">Alabama</option><option value="AK">Alaska</option><option value="AZ">Arizona</option><option value="AR">Arkansas</option><option value="CA">California</option><option value="CO">Colorado</option><option value="CT">Connecticut</option><option value="DE">Delaware</option><option value="DC">District of Columbia</option><option value="FL">Florida</option><option value="GA">Georgia</option><option value="HI">Hawaii</option><option value="ID">Idaho</option><option value="IL">Illinois</option><option value="IN">Indiana</option><option value="IA">Iowa</option><option value="KS">Kansas</option><option value="KY">Kentucky</option><option value="LA">Louisiana</option><option value="ME">Maine</option><option value="MD">Maryland</option><option value="MA">Massachusetts</option><option value="MI">Michigan</option><option value="MN">Minnesota</option><option value="MS">Mississippi</option><option value="MO">Missouri</option><option value="MT">Montana</option><option value="NE">Nebraska</option><option value="NV">Nevada</option><option value="NH">New Hampshire</option><option value="NJ">New Jersey</option><option value="NM">New Mexico</option><option value="NY">New York</option><option value="NC">North Carolina</option><option value="ND">North Dakota</option><option value="OH">Ohio</option><option value="OK">Oklahoma</option><option value="OR">Oregon</option><option value="PA">Pennsylvania</option><option value="RI">Rhode Island</option><option value="SC">South Carolina</option><option value="SD">South Dakota</option><option value="TN">Tennessee</option><option value="TX">Texas</option><option value="UT">Utah</option><option value="VT">Vermont</option><option value="VA">Virginia</option><option value="WA">Washington</option><option value="WV">West Virginia</option><option value="WI">Wisconsin</option><option value="WY">Wyoming</option></select>
               </div>
               <div class="field">
+                <label for="collections">Annual collections</label>
+                <select id="collections" name="collections">
+                  <option value="">Choose one</option>
+                  <option value="500k-1m">$500k–$1M</option>
+                  <option value="1-2m">$1–2M</option>
+                  <option value="2-3m">$2–3M</option>
+                  <option value="3-4m">$3–4M</option>
+                  <option value="4-5m">$4–5M</option>
+                  <option value="5m-plus">$5M+</option>
+                </select>
+              </div>
+              <div class="field">
                 <label for="zip">ZIP (optional)</label>
                 <input id="zip" name="zip" inputmode="numeric" maxlength="10" placeholder="Optional" autocomplete="off">
               </div>
@@ -1100,21 +1112,6 @@ body.admin-bar header.site-header {
           <article class="window-card">
             <h3>Estimated time to ready</h3>
             <p id="readiness-copy">Estimated time to ready appears when an answer opens an action. It is a planning estimate, not a promise.</p>
-          </article>
-          <article class="value-card">
-            <h3>Optional value scenario</h3>
-            <div class="field">
-              <label for="collections">Annual collections (optional)</label>
-              <select id="collections" name="collections" form="scorecard">
-                <option value="">Choose one</option>
-                <option value="500k-1m">$500k–$1M</option>
-                <option value="1-2m">$1–2M</option>
-                <option value="2-3m">$2–3M</option>
-                <option value="3-4m">$3–4M</option>
-                <option value="4-5m">$4–5M</option>
-                <option value="5m-plus">$5M+</option>
-              </select>
-            </div>
           </article>
           <article class="snapshot-card" id="market-snapshot">
             <div class="eyebrow">Planned</div>
