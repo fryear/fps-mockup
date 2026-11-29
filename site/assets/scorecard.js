@@ -112,15 +112,28 @@ function questionPoints(id, value) {
   return value * SCORE_WEIGHTS[areaId] / (2 * AREA_QUESTION_COUNT[areaId]);
 }
 
-function cumulativePoints(scores, ownsBuilding) {
+const FREE_AREA_IDS = ['financial', 'revenue', 'lease', 'team', 'systems'];
+const FREE_WEIGHT_TOTAL = FREE_AREA_IDS.reduce((sum, id) => sum + SCORE_WEIGHTS[id], 0);
+
+function cumulativePoints(scores, ownsBuilding, areaIds) {
   let total = 0;
   Object.keys(QUESTION_AREA).forEach((id) => {
+    if (!areaIds.includes(QUESTION_AREA[id])) return;
     if (id === 'q5') return;
     total += questionPoints(id, scores[id]);
   });
-  if (ownsBuilding) total += SCORE_WEIGHTS.lease;
-  else total += questionPoints('q5', scores.q5);
+  if (areaIds.includes('lease')) {
+    if (ownsBuilding) total += SCORE_WEIGHTS.lease;
+    else total += questionPoints('q5', scores.q5);
+  }
   return total;
+}
+
+function readinessTone(score) {
+  if (score == null) return { level: '', label: '' };
+  if (score < 50) return { level: 'is-low', label: 'Not ready yet' };
+  if (score < 75) return { level: 'is-mid', label: 'Getting there' };
+  return { level: 'is-high', label: 'Buyer-ready' };
 }
 
 function computeReadiness(input) {
@@ -176,9 +189,12 @@ function computeReadiness(input) {
   const complete = freeComplete && followComplete;
   const areasComplete = areas.every((area) => area.complete);
   const started = answeredCount > 0 || ownsBuilding || occupancy === 'lease' || occupancy === 'unsure';
-  const running = started ? Math.round(cumulativePoints(scores, ownsBuilding)) : null;
-  const overall = areasComplete ? running : null;
-  const band = areasComplete ? bandFor(running) : null;
+  const freeRaw = cumulativePoints(scores, ownsBuilding, FREE_AREA_IDS);
+  const fullRaw = cumulativePoints(scores, ownsBuilding, Object.keys(SCORE_WEIGHTS));
+  const freeScore = started ? Math.round(freeRaw * 100 / FREE_WEIGHT_TOTAL) : null;
+  const runningFull = started ? Math.round(fullRaw) : null;
+  const overall = areasComplete ? runningFull : null;
+  const band = areasComplete ? bandFor(runningFull) : null;
 
   const leaseIsWeakest = complete && leaseDetailApplies && scores.q5 != null && scores.q5 < 2 && Object.entries(scores).every(([id, value]) => id === 'q5' || value == null || scores.q5 <= value);
 
@@ -261,7 +277,8 @@ function computeReadiness(input) {
     followComplete,
     complete,
     areasComplete,
-    running,
+    freeScore,
+    runningFull,
     techNeedsWork,
     techNote: TECH_NOTE,
     areas: areas.map((area) => ({ ...area, score: area.score == null ? null : Math.round(area.score) })),
@@ -386,10 +403,16 @@ if (scorecard) {
     if (!count || !score || !bar || !list) return;
     count.textContent = `${countInfo.answered} of ${countInfo.total} answered`;
     bar.style.width = `${countInfo.total ? Math.round((countInfo.answered / countInfo.total) * 100) : 0}%`;
-    const number = result.running == null ? '—' : String(result.running);
-    score.innerHTML = result.areasComplete
-      ? `Overall score <strong>${number}</strong>`
-      : `Score so far <strong>${number}</strong>`;
+    const shown = prepOpen ? result.runningFull : result.freeScore;
+    const number = shown == null ? '—' : String(shown);
+    const tone = readinessTone(shown);
+    score.innerHTML = !prepOpen
+      ? `Free score <strong>${number}</strong>`
+      : (result.areasComplete ? `Overall score <strong>${number}</strong>` : `Score so far <strong>${number}</strong>`);
+    const ready = document.querySelector('#fps-live-ready');
+    if (ready) ready.textContent = tone.label;
+    bar.parentElement.classList.remove('is-low', 'is-mid', 'is-high');
+    if (tone.level) bar.parentElement.classList.add(tone.level);
     list.replaceChildren();
     result.areas.forEach((area) => {
       const li = document.createElement('li');
@@ -412,10 +435,21 @@ if (scorecard) {
     const countInfo = surveyCount(model, prepOpen);
     const gate = readContactGate();
     progress.textContent = `${countInfo.answered} of ${countInfo.total} answered`;
+    const shown = prepOpen ? result.runningFull : result.freeScore;
+    const tone = readinessTone(shown);
     const scoreLabel = document.querySelector('#score-label');
-    if (scoreLabel) scoreLabel.textContent = result.areasComplete ? 'OVERALL SCORE' : 'SCORE SO FAR';
-    ring.style.setProperty('--score', result.running == null ? 0 : result.running);
-    valueEl.textContent = result.running == null ? '—' : String(result.running);
+    const readyLabel = document.querySelector('#score-readiness');
+    const stageNote = document.querySelector('#score-stage-note');
+    if (scoreLabel) scoreLabel.textContent = !prepOpen ? 'FREE SCORE' : (result.areasComplete ? 'OVERALL SCORE' : 'SCORE SO FAR');
+    if (readyLabel) readyLabel.textContent = tone.label;
+    if (stageNote) stageNote.hidden = !prepOpen;
+    ring.classList.remove('is-low', 'is-mid', 'is-high');
+    if (tone.level) ring.classList.add(tone.level);
+    ring.style.setProperty('--score', shown == null ? 0 : shown);
+    ring.dataset.freeScore = result.freeScore == null ? '' : String(result.freeScore);
+    ring.dataset.overallScore = result.overall == null ? '' : String(result.overall);
+    ring.setAttribute('aria-label', `${scoreLabel ? scoreLabel.textContent : 'Score'} ${shown == null ? 'not started' : shown}. ${tone.label}`.trim());
+    valueEl.textContent = shown == null ? '—' : String(shown);
 
     if (gateError) {
       const showError = contactGate && contactGate.dataset.touched === 'yes' && !gate.ok;
@@ -425,7 +459,9 @@ if (scorecard) {
     if (resultsLock) resultsLock.hidden = gate.ok;
     if (resultsBody) resultsBody.hidden = !gate.ok;
     if (!result.areasComplete) {
-      copy.textContent = 'Your score grows as you answer. Book a free 20-minute call to unlock the last questions and finish the score.';
+      copy.textContent = prepOpen
+        ? 'Your score grows as you answer.'
+        : 'Your free score grows as you answer. Book a free 20-minute call to unlock the last questions and finish the score.';
     }
     if (!gate.ok) {
       title.textContent = 'Add your contact details';
@@ -488,8 +524,8 @@ if (scorecard) {
       techNote.textContent = result.techNote;
     }
     bandLine.textContent = result.areasComplete
-      ? `Overall score ${result.running} · ${result.band}`
-      : 'Score so far. It grows as you answer.';
+      ? `Overall score ${result.overall} · ${result.band}`
+      : (prepOpen ? 'Score so far. It grows as you answer.' : 'Free score. It grows as you answer.');
 
     areaBars.replaceChildren();
     result.areas.forEach((area) => {

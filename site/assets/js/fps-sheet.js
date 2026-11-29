@@ -93,6 +93,9 @@
     });
     var score = document.getElementById('score-value');
     if (score && /^\d+$/.test(score.textContent.trim())) add(payload, 'Total score', score.textContent.trim());
+    var ring = document.getElementById('score-ring');
+    if (ring && /^\d+$/.test(ring.dataset.freeScore || '')) add(payload, 'Free score', ring.dataset.freeScore);
+    if (ring && /^\d+$/.test(ring.dataset.overallScore || '')) add(payload, 'Overall score', ring.dataset.overallScore);
     document.querySelectorAll('#area-bars .area-row').forEach(function (row) {
       var name = row.querySelector('span');
       var figure = row.querySelector('strong');
