@@ -66,7 +66,6 @@ const SOFTWARE_LISTS = {
 const KIND_COPY = {
   dental: {
     goalGroup: 'Partner with a DSO',
-    general: 'General dentistry',
     q7: 'Could the practice maintain patient care and revenue if you stepped away?',
     q10: 'Have you compared private-sale, DSO affiliation, and recap options?',
     q13: 'Align hours, services, and insurance on Google, Yelp, and Healthgrades, and tend recent reviews.',
@@ -74,7 +73,6 @@ const KIND_COPY = {
     q19: 'In the last 12 months, have you done a HIPAA risk assessment, checked backups, and reviewed cybersecurity?',
     ai: 'Patients and buyers now find practices through AI assistants as well as search. These answers score that path. A weak answer becomes an action. Changing your goal can move it up or down the list. It does not hide the gap.',
     tech: TECH_NOTE,
-    valueNeed: 'General dentistry',
     nppes: 'Nearby dentists and specialists.',
     cbp: 'Number and size of dental offices.',
     oews: 'Local pay for hygienists, assistants and dentists.',
@@ -89,7 +87,6 @@ const KIND_COPY = {
   },
   veterinary: {
     goalGroup: 'Partner with a corporate group',
-    general: 'General practice',
     q7: 'Could the practice maintain client and patient care and revenue if you stepped away?',
     q10: 'Have you compared a private sale, a corporate group, and a recap?',
     q13: 'Align hours, services, and insurance on Google, Yelp, and your main directory, and tend recent reviews.',
@@ -102,7 +99,6 @@ const KIND_COPY = {
     q19done: 'The privacy review, a backup test, and the cybersecurity notes are from the last 12 months.',
     ai: 'Clients, patients, and buyers now find practices through AI assistants as well as search. These answers score that path. A weak answer becomes an action. Changing your goal can move it up or down the list. It does not hide the gap.',
     tech: 'Corporate buyers move every practice onto their own systems. Old computers, scattered software, and unclear data can become a price cut in diligence.',
-    valueNeed: 'General practice',
     nppes: 'Nearby veterinarians and specialists.',
     cbp: 'Number and size of veterinary offices.',
     oews: 'Local pay for veterinarians, technicians, and assistants.',
@@ -117,7 +113,6 @@ const KIND_COPY = {
   },
   chiropractic: {
     goalGroup: 'Partner with a group',
-    general: 'General practice',
     q7: 'Could the practice maintain patient care and revenue if you stepped away?',
     q10: 'Have you compared a private sale, joining a group, and a recap?',
     q13: 'Align hours, services, and insurance on Google, Yelp, and Healthgrades, and tend recent reviews.',
@@ -125,7 +120,6 @@ const KIND_COPY = {
     q19: 'In the last 12 months, have you done a HIPAA risk assessment, checked backups, and reviewed cybersecurity?',
     ai: 'Patients and buyers now find practices through AI assistants as well as search. These answers score that path. A weak answer becomes an action. Changing your goal can move it up or down the list. It does not hide the gap.',
     tech: 'Group buyers move every practice onto their own systems. Old computers, scattered software, and unclear data can become a price cut in diligence.',
-    valueNeed: 'General practice',
     nppes: 'Nearby chiropractors.',
     cbp: 'Number and size of chiropractic offices.',
     oews: 'Local pay for chiropractors and assistants.',
@@ -140,7 +134,6 @@ const KIND_COPY = {
   },
   medical: {
     goalGroup: 'Partner with a group',
-    general: 'General practice',
     q7: 'Could the practice maintain patient care and revenue if you stepped away?',
     q10: 'Have you compared a private sale, joining a group, and a recap?',
     q13: 'Align hours, services, and insurance on Google, Yelp, and Healthgrades, and tend recent reviews.',
@@ -148,7 +141,6 @@ const KIND_COPY = {
     q19: 'In the last 12 months, have you done a HIPAA risk assessment, checked backups, and reviewed cybersecurity?',
     ai: 'Patients and buyers now find practices through AI assistants as well as search. These answers score that path. A weak answer becomes an action. Changing your goal can move it up or down the list. It does not hide the gap.',
     tech: 'Group buyers move every practice onto their own systems. Old computers, scattered software, and unclear data can become a price cut in diligence.',
-    valueNeed: 'General practice',
     nppes: 'Nearby physicians and specialists.',
     cbp: 'Number and size of medical offices.',
     oews: 'Local pay for physicians, nurses, and assistants.',
@@ -163,7 +155,6 @@ const KIND_COPY = {
   },
   other: {
     goalGroup: 'Partner with a group',
-    general: 'General practice',
     q7: 'Could the practice maintain client care and revenue if you stepped away?',
     q10: 'Have you compared a private sale, joining a group, and a recap?',
     q13: 'Align hours, services, and insurance on Google, Yelp, and your other listings, and tend recent reviews.',
@@ -176,7 +167,6 @@ const KIND_COPY = {
     q19done: 'The privacy review, a backup test, and the cybersecurity notes are from the last 12 months.',
     ai: 'Clients and buyers now find practices through AI assistants as well as search. These answers score that path. A weak answer becomes an action. Changing your goal can move it up or down the list. It does not hide the gap.',
     tech: 'Group buyers move every practice onto their own systems. Old computers, scattered software, and unclear data can become a price cut in diligence.',
-    valueNeed: 'General practice',
     nppes: 'Nearby providers in your field.',
     cbp: 'Number and size of offices in your field.',
     oews: 'Local pay for providers and assistants in your field.',
@@ -204,6 +194,7 @@ function softwareAnswer() {
 function practiceKind() {
   const select = document.getElementById('practice-kind');
   const value = select ? select.value : '';
+  if (value === 'general-dentistry' || value === 'specialty-dentistry') return 'dental';
   return value && KIND_COPY[value] ? value : 'dental';
 }
 
@@ -216,8 +207,6 @@ function applyPracticeKind(kind) {
   document.querySelectorAll('#goal option[value="dso"], #goal-live option[value="dso"]').forEach((option) => {
     option.textContent = copy.goalGroup;
   });
-  const general = document.querySelector('#practice-type option[value="general"]');
-  if (general) general.textContent = copy.general;
   set('q7-heading', copy.q7);
   set('q10-heading', copy.q10);
   set('q13-heading', copy.q13);
@@ -260,13 +249,18 @@ function applyPracticeKind(kind) {
   return copy;
 }
 
+const COLLECTION_BANDS = {
+  '500k-1m': { low: 500000, high: 1000000 },
+  '1-2m': { low: 1000000, high: 2000000 },
+  '2-3m': { low: 2000000, high: 3000000 },
+  '3-4m': { low: 3000000, high: 4000000 },
+  '4-5m': { low: 4000000, high: 5000000 },
+  '5m-plus': { low: 5000000, high: null },
+};
+
 function parseCollections(raw) {
-  if (raw == null) return null;
-  const cleaned = String(raw).replace(/[$,\s]/g, '');
-  if (!cleaned) return null;
-  const value = Number(cleaned);
-  if (!Number.isFinite(value) || value <= 0) return null;
-  return value;
+  if (raw == null || raw === '') return null;
+  return COLLECTION_BANDS[raw] || null;
 }
 
 function validEmail(value) {
@@ -445,24 +439,26 @@ function computeReadiness(input) {
     };
   }
 
-  const amount = parseCollections(input.collections);
+  const collectionBand = parseCollections(input.collections);
   const missing = [];
-  if (input.practiceType !== 'general') missing.push(`${kindCopy.valueNeed} selected`);
+  if (input.practiceKindValue !== 'general-dentistry') missing.push('General dentistry selected');
+  if (input.practiceSites !== '1') missing.push('one location selected');
   if (input.state !== 'AZ') missing.push('Arizona selected');
   if (ownsBuilding) {
     // An owned building is not a lease-term gap.
   } else if (!leaseDetailApplies) missing.push('whether you own or lease the office');
   else if (scores.q5 == null) missing.push('the lease question answered');
   else if (scores.q5 < 2) missing.push('a lease a buyer can take over');
-  if (amount == null) missing.push('annual collections');
+  if (collectionBand == null) missing.push('annual collections');
 
   const value = missing.length ? {
     status: 'explain',
     message: `An orientation range is not shown yet. Still needed: ${missing.join('; ')}.`,
   } : {
     status: 'range',
-    low: Math.round(amount * 0.6),
-    high: Math.round(amount * 0.85),
+    low: Math.round(collectionBand.low * 0.6),
+    high: collectionBand.high == null ? null : Math.round(collectionBand.high * 0.85),
+    openEnded: collectionBand.high == null,
     message: 'Orientation only, based on FPS\'s published Arizona guide; not a valuation.',
   };
 
@@ -504,7 +500,7 @@ const scorecard = document.querySelector('#scorecard');
 if (scorecard) {
   const goal = document.querySelector('#goal');
   const goalLive = document.querySelector('#goal-live');
-  const practiceType = document.querySelector('#practice-type');
+  const practiceSites = document.querySelector('#practice-sites');
   const practiceState = document.querySelector('#practice-state');
   const zip = document.querySelector('#zip');
   const collections = document.querySelector('#collections');
@@ -552,7 +548,8 @@ if (scorecard) {
       answers,
       labels,
       goal: goal ? goal.value : '',
-      practiceType: practiceType ? practiceType.value : '',
+      practiceKindValue: (document.getElementById('practice-kind') || {}).value || '',
+      practiceSites: practiceSites ? practiceSites.value : '',
       state: practiceState ? practiceState.value : '',
       collections: collections ? collections.value : '',
       occupancy: (scorecard.querySelector('input[name="occupancy"]:checked') || {}).value || '',
@@ -805,7 +802,9 @@ if (scorecard) {
 
     if (result.value.status === 'range') {
       valueFigures.hidden = false;
-      valueFigures.textContent = `${money.format(result.value.low)} to ${money.format(result.value.high)}`;
+      valueFigures.textContent = result.value.openEnded
+        ? `${money.format(result.value.low)} and up`
+        : `${money.format(result.value.low)} to ${money.format(result.value.high)}`;
       valueCopy.textContent = result.value.message;
     } else {
       valueFigures.hidden = true;
@@ -857,7 +856,7 @@ if (scorecard) {
       render();
     });
   }
-  if (collections) collections.addEventListener('input', render);
+  if (collections) collections.addEventListener('change', render);
   if (contactGate) {
     contactGate.addEventListener('input', () => {
       contactGate.dataset.touched = 'yes';

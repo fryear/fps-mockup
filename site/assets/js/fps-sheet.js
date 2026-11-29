@@ -126,17 +126,19 @@
     add(payload, 'practice_state', textOf('practice-state'));
     add(payload, 'zip', textOf('zip'));
     add(payload, 'goal', optionText('goal'));
-    add(payload, 'practice_type', optionText('practice-type'));
-    add(payload, 'practice_kind', optionText('practice-kind'));
-    add(payload, 'practice_kind_other', textOf('practice-kind-other'));
     var kindValue = (document.getElementById('practice-kind') || {}).value || '';
+    var dentistryType = kindValue === 'general-dentistry' ? 'General dentistry' : (kindValue === 'specialty-dentistry' ? 'Specialty dentistry' : '');
+    add(payload, 'practice_type', dentistryType);
+    add(payload, 'practice_kind', optionText('practice-kind'));
+    add(payload, 'practice_sites', optionText('practice-sites'));
+    add(payload, 'practice_kind_other', textOf('practice-kind-other'));
     var softwareTyped = textOf('practice-software-other');
     var softwarePicked = optionText('practice-software');
     if (kindValue === 'other') add(payload, 'practice_software', softwareTyped);
     else if (softwarePicked === 'Other' && softwareTyped) add(payload, 'practice_software', softwareTyped);
     else add(payload, 'practice_software', softwarePicked);
     add(payload, 'practice_software_other', softwareTyped);
-    add(payload, 'collections', textOf('collections').replace(/[^0-9.]/g, ''));
+    add(payload, 'collections', optionText('collections'));
     return payload;
   }
 
