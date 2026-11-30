@@ -597,7 +597,7 @@ if (scorecard) {
     const scoreLabel = document.querySelector('#score-label');
     const readyLabel = document.querySelector('#score-readiness');
     const stageNote = document.querySelector('#score-stage-note');
-    if (scoreLabel) scoreLabel.textContent = !prepOpen ? 'FREE SCORE' : (result.areasComplete ? 'OVERALL SCORE' : 'SCORE SO FAR');
+    if (scoreLabel) scoreLabel.textContent = 'Readiness to sell';
     if (readyLabel) readyLabel.textContent = tone.label;
     if (stageNote) stageNote.hidden = !prepOpen;
     ring.classList.remove('is-low', 'is-mid', 'is-high');
