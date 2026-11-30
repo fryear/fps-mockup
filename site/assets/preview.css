@@ -75,6 +75,11 @@ main.fps-page.fps-score { display: block; }
 .fps-score-side { grid-column:2; grid-row:1; align-self:stretch; min-width:0; }
 .fps-live-progress { display:none; }
 .fps-score-sticky { position:sticky; top:76px; z-index:5; background:#141B38; color:#fff; border-radius:14px; padding:16px 16px 12px; }
+@supports (background: -webkit-named-image(i)) {
+  /* WebKit will not stick this panel while it is nested in a stretched grid column. Stick the column itself. Chromium does the opposite, so this stays WebKit-only. */
+  .fps-score-side { align-self:start; position:sticky; top:76px; z-index:5; }
+  .fps-score-sticky { position:static; }
+}
 .fps-score-main { grid-column:1; grid-row:1; }
 .fps-page > .fps-score > .fps-score-side > .score-panel { position:static; margin-top:0; background:transparent; padding:0; height:100%; }
 .fps-score .score-result { margin:16px 0; }
