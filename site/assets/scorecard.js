@@ -457,6 +457,50 @@ function computeReadiness(input) {
 
 globalThis.computeReadiness = computeReadiness;
 
+const RESUME_ID = /^sc-[0-9a-f]{16}$/;
+const RESUME_KIND = new Set(['general-dentistry', 'specialty-dentistry', 'veterinary', 'chiropractic', 'medical', 'other']);
+const RESUME_SITES = new Set(['1', '2', '3', '4', '5', '6plus']);
+const RESUME_OCC = new Set(['own', 'lease', 'unsure']);
+const RESUME_SCORE = new Set(['0', '1', '2']);
+const RESUME_QUESTIONS = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'q10'];
+
+function readResume(search) {
+  const params = new URLSearchParams(String(search || '').replace(/^\?/, ''));
+  const id = params.get('resume');
+  const packed = params.get('a');
+  if (id == null && packed == null) return null;
+  if (!id || !packed || !RESUME_ID.test(id)) return null;
+  const parts = packed.split(',');
+  if (!parts.length || parts.some((part) => part === '')) return null;
+  const out = { id, kind: '', sites: '', occ: '', answers: {} };
+  const seen = new Set();
+  for (let i = 0; i < parts.length; i += 1) {
+    const part = parts[i];
+    const cut = part.indexOf(':');
+    if (cut <= 0) return null;
+    const key = part.slice(0, cut);
+    const value = part.slice(cut + 1);
+    if (!key || !value || seen.has(key)) return null;
+    seen.add(key);
+    if (key === 'kind') {
+      if (!RESUME_KIND.has(value)) return null;
+      out.kind = value;
+    } else if (key === 'sites') {
+      if (!RESUME_SITES.has(value)) return null;
+      out.sites = value;
+    } else if (key === 'occ') {
+      if (!RESUME_OCC.has(value)) return null;
+      out.occ = value;
+    } else if (RESUME_QUESTIONS.indexOf(key) !== -1) {
+      if (!RESUME_SCORE.has(value)) return null;
+      out.answers[key] = value;
+    } else return null;
+  }
+  return out;
+}
+
+globalThis.readResume = readResume;
+
 
 const scorecard = document.querySelector('#scorecard');
 if (scorecard) {
@@ -513,7 +557,10 @@ if (scorecard) {
     };
   }
 
+  let resumeFollow = false;
+
   function followupOpen() {
+    if (resumeFollow) return true;
     try { return sessionStorage.getItem(FOLLOW_KEY) === '1'; } catch (e) { return false; }
   }
 
@@ -779,7 +826,7 @@ if (scorecard) {
     updateLiveProgress(result, countInfo, prepOpen);
     const prep = document.querySelector('#call-prep');
     if (prep) prep.hidden = !prepOpen;
-    if (prepOpen && result.complete && gate.ok && window.fpsUpdateScorecard) {
+    if (prepOpen && result.complete && (gate.ok || scorecard.dataset.resume === '1') && window.fpsUpdateScorecard) {
       const key = JSON.stringify({
         answers: model.answers,
         occupancy: model.occupancy,
@@ -830,6 +877,10 @@ if (scorecard) {
       scorecard.reset();
       if (window.fpsNewScorecardId) window.fpsNewScorecardId();
       try { sessionStorage.removeItem(FOLLOW_KEY); } catch (e) {}
+      resumeFollow = false;
+      scorecard.dataset.resume = '';
+      const resumeNote = document.getElementById('scorecard-resume-note');
+      if (resumeNote) resumeNote.hidden = true;
       render.lastUpdateKey = '';
       if (collections) collections.value = '';
       if (goalLive && goal) goalLive.value = goal.value;
@@ -848,6 +899,55 @@ if (scorecard) {
     });
   });
 
+  function applyResume(data) {
+    const kindSelect = document.getElementById('practice-kind');
+    const sitesSelect = document.getElementById('practice-sites');
+    if (data.kind && kindSelect) kindSelect.value = data.kind;
+    if (data.sites && sitesSelect) sitesSelect.value = data.sites;
+    if (data.occ) {
+      const occ = scorecard.querySelector(`input[name="occupancy"][value="${data.occ}"]`);
+      if (occ) occ.checked = true;
+    }
+    Object.keys(data.answers).forEach((name) => {
+      if (name === 'q5' && data.occ === 'own') return;
+      const input = scorecard.querySelector(`input[name="${name}"][value="${data.answers[name]}"]`);
+      if (input) input.checked = true;
+    });
+    try { sessionStorage.setItem('fpsScorecardId', data.id); } catch (e) {}
+    try { sessionStorage.setItem(FOLLOW_KEY, '1'); } catch (e) {}
+    resumeFollow = true;
+    scorecard.dataset.resume = '1';
+    const note = document.getElementById('scorecard-resume-note');
+    if (note) note.hidden = false;
+  }
+
+  function firstUnansweredRemaining() {
+    const names = ['q11', 'q12', 'q13', 'q14', 'q15', 'q17', 'q18', 'q19'];
+    for (let i = 0; i < names.length; i += 1) {
+      if (names[i] === 'q14' && !softwareAnswer()) return document.getElementById('technology-data');
+      if (!scorecard.querySelector(`input[name="${names[i]}"]:checked`)) {
+        const input = scorecard.querySelector(`input[name="${names[i]}"]`);
+        return input ? input.closest('fieldset') : null;
+      }
+    }
+    return document.getElementById('call-prep');
+  }
+
+  const resumeData = readResume(window.location.search);
+  if (resumeData) applyResume(resumeData);
+
   render();
+  if (resumeData) {
+    const scrollToRemaining = () => {
+      const target = firstUnansweredRemaining();
+      if (!target) return;
+      const top = target.getBoundingClientRect().top + window.scrollY - 88;
+      window.scrollTo(0, Math.max(0, top));
+    };
+    const scheduleScroll = () => requestAnimationFrame(scrollToRemaining);
+    scheduleScroll();
+    window.addEventListener('load', scheduleScroll);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleScroll);
+  }
   window.addEventListener('pageshow', render);
 }
