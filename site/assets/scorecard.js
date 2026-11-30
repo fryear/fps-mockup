@@ -675,6 +675,22 @@ if (scorecard) {
     if (resultsName && gate.firstName) resultsName.value = `${gate.firstName} ${gate.lastName}`.trim();
     if (resultsEmail && gate.email) resultsEmail.value = gate.email;
     if (resultsPhone && gate.phone) resultsPhone.value = gate.phone;
+    const resultsState = document.querySelector('#results-state');
+    if (resultsState && practiceState) {
+      const code = practiceState.value;
+      const sourceName = code && practiceState.selectedOptions[0] ? practiceState.selectedOptions[0].textContent.trim() : '';
+      const stateMatch = sourceName && [...resultsState.options].some((option) => option.value === sourceName);
+      resultsState.value = stateMatch ? sourceName : '';
+    }
+    const resultsPractice = document.querySelector('#results-practice');
+    if (resultsPractice) {
+      const kindSelect = document.getElementById('practice-kind');
+      const kindOther = document.getElementById('practice-kind-other');
+      let practiceText = '';
+      if (kindSelect && kindSelect.value === 'other') practiceText = kindOther ? kindOther.value.trim() : '';
+      else if (kindSelect && kindSelect.value && kindSelect.selectedOptions[0]) practiceText = kindSelect.selectedOptions[0].textContent.trim();
+      resultsPractice.value = practiceText;
+    }
     leaseLine.hidden = !result.leaseIsWeakest;
     if (techNote) {
       techNote.hidden = !result.complete || !result.techNeedsWork;
