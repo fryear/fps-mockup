@@ -178,9 +178,13 @@
   }
 
   // Same submission id as Book, so the extra answers update that row. This does not send an email.
+  // A resume visit may update that row before the seller types contact details again.
+  // Blank name, email, and phone are omitted, so the script can keep the values already on the row.
   window.fpsUpdateScorecard = function () {
     var form = document.getElementById('results-email');
-    if (!form || !gateOk()) return;
+    var card = document.getElementById('scorecard');
+    var resumed = card && card.dataset.resume === '1';
+    if (!form || (!gateOk() && !resumed)) return;
     var payload = scorecardPayload(form);
     payload.action = 'update';
     send(payload);
