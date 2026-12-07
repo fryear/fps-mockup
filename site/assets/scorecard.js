@@ -665,6 +665,9 @@ if (scorecard) {
       copy.textContent = prepOpen
         ? 'Your score grows as you answer.'
         : 'Your free score grows as you answer. Book a free 20-minute call to unlock the last questions and finish the score.';
+      copy.classList.add('fps-print-omit');
+    } else {
+      copy.classList.remove('fps-print-omit');
     }
     if (!gate.ok) {
       title.textContent = 'Add your contact details';
