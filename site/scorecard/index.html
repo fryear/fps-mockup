@@ -883,6 +883,7 @@ body.admin-bar header.site-header {
 </style>
 <link rel="stylesheet" href="https://fonts.bunny.net/css?family=Roboto"><link rel="stylesheet" href="https://fonts.bunny.net/css?family=Roboto:bold"><link rel="stylesheet" href="https://fonts.bunny.net/css?family=Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif"><link rel="stylesheet" href="https://fonts.bunny.net/css?family=Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif:bold"><link rel="stylesheet" href="../assets/preview.css"><style>
 @media print {
+  @page { margin: 0.75in 0.6in 0.6in; }
   body.scorecard-page header.site-header,
   body.scorecard-page .site-navigation-dropdown,
   body.scorecard-page .fps-preview-banner,
@@ -892,8 +893,15 @@ body.admin-bar header.site-header {
   body.scorecard-page .fps-live-progress,
   body.scorecard-page .no-print,
   body.scorecard-page .fps-footer-sellers,
-  body.scorecard-page .fps-footer-buyers {
+  body.scorecard-page .fps-footer-buyers,
+  body.scorecard-page #result-link,
+  body.scorecard-page .score-result .privacy-note,
+  body.scorecard-page #free-vs-paid {
     display: none !important;
+  }
+  body.scorecard-page .fps-global-footer {
+    break-before: page;
+    page-break-before: always;
   }
   body.scorecard-page .fps-page > .fps-score {
     display: flex !important;
