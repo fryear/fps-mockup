@@ -895,6 +895,7 @@ body.admin-bar header.site-header {
   body.scorecard-page .fps-footer-sellers,
   body.scorecard-page .fps-footer-buyers,
   body.scorecard-page #result-link,
+  body.scorecard-page #result-copy,
   body.scorecard-page .score-result .privacy-note,
   body.scorecard-page #free-vs-paid {
     display: none !important;
@@ -902,7 +903,21 @@ body.admin-bar header.site-header {
   body.scorecard-page .fps-global-footer {
     break-before: page;
     page-break-before: always;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
+  body.scorecard-page .fps-footer-main { padding: 12px 0 6px !important; gap: 14px !important; }
+  body.scorecard-page .fps-footer-about p { font-size: 11px !important; line-height: 1.35 !important; margin-bottom: 6px !important; }
+  body.scorecard-page .fps-footer-phone { font-size: 13px !important; margin-bottom: 2px !important; }
+  body.scorecard-page .fps-footer-bottom { padding: 8px 0 !important; }
+  body.scorecard-page #fps-napb-badge {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    padding: 8px 8px 4px !important;
+    margin-top: 4px !important;
+  }
+  body.scorecard-page #fps-napb-badge img { height: 36px !important; padding: 4px 8px !important; }
+  body.scorecard-page #fps-napb-badge .fps-pvsg { margin-top: 4px !important; }
   body.scorecard-page .fps-page > .fps-score {
     display: flex !important;
     flex-direction: column;
