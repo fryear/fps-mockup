@@ -897,7 +897,15 @@ body.admin-bar header.site-header {
     display: flex !important;
     flex-direction: column;
   }
-  body.scorecard-page .fps-score-side { order: -1; }
+  body.scorecard-page main.fps-page.fps-score {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  body.scorecard-page .fps-score-side {
+    display: block !important;
+    order: -1 !important;
+  }
+  body.scorecard-page .fps-score .score-panel { order: 0 !important; }
   body.scorecard-page .fps-score-side,
   body.scorecard-page .fps-score-sticky,
   body.scorecard-page .score-panel {
