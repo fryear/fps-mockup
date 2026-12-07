@@ -529,7 +529,6 @@ if (scorecard) {
   const leaseLine = document.querySelector('#lease-line');
   const techNote = document.querySelector('#tech-note');
   const bandLine = document.querySelector('#band-line');
-  const zipNote = document.querySelector('#zip-note');
 
   function selectedLabel(name) {
     const checked = scorecard.querySelector(`input[name="${name}"]:checked`);
@@ -713,31 +712,6 @@ if (scorecard) {
         ? `Office space: ${occupancyLabels[result.occupancy] || result.occupancy}${result.ownsBuilding ? '. Owning the real estate can be sold or leased back to the buyer. A Frye Practice Sales broker can walk through those options with you.' : ''}`
         : '';
     }
-    const emailCard = document.querySelector('#results-email');
-    const emailThanks = document.querySelector('#results-email-thanks');
-    if (emailCard) emailCard.hidden = !gate.ok || !result.freeComplete || (emailThanks && !emailThanks.hidden);
-    const resultsName = document.querySelector('#results-name');
-    const resultsEmail = document.querySelector('#results-email-input');
-    const resultsPhone = document.querySelector('#results-phone');
-    if (resultsName && gate.firstName) resultsName.value = `${gate.firstName} ${gate.lastName}`.trim();
-    if (resultsEmail && gate.email) resultsEmail.value = gate.email;
-    if (resultsPhone && gate.phone) resultsPhone.value = gate.phone;
-    const resultsState = document.querySelector('#results-state');
-    if (resultsState && practiceState) {
-      const code = practiceState.value;
-      const sourceName = code && practiceState.selectedOptions[0] ? practiceState.selectedOptions[0].textContent.trim() : '';
-      const stateMatch = sourceName && [...resultsState.options].some((option) => option.value === sourceName);
-      resultsState.value = stateMatch ? sourceName : '';
-    }
-    const resultsPractice = document.querySelector('#results-practice');
-    if (resultsPractice) {
-      const kindSelect = document.getElementById('practice-kind');
-      const kindOther = document.getElementById('practice-kind-other');
-      let practiceText = '';
-      if (kindSelect && kindSelect.value === 'other') practiceText = kindOther ? kindOther.value.trim() : '';
-      else if (kindSelect && kindSelect.value && kindSelect.selectedOptions[0]) practiceText = kindSelect.selectedOptions[0].textContent.trim();
-      resultsPractice.value = practiceText;
-    }
     leaseLine.hidden = !result.leaseIsWeakest;
     if (techNote) {
       techNote.hidden = !result.complete || !result.techNeedsWork;
@@ -817,11 +791,6 @@ if (scorecard) {
       const driver = result.readiness.driver.replace(/\.$/, '');
       readinessCopy.textContent = `Estimated time to ready: ${result.readiness.estimate}. Longest open item: ${driver} (${result.readiness.windowLabel}). This is a planning estimate, not a promise.`;
     }
-
-    const zipValue = zip && zip.value.trim();
-    zipNote.textContent = zipValue
-      ? `You entered ${zipValue}. This mockup does not look up that ZIP, and it is not sent.`
-      : 'This page does not look up or send the zip code.';
 
     updateLiveProgress(result, countInfo, prepOpen);
     const prep = document.querySelector('#call-prep');
