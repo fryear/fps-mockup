@@ -937,8 +937,18 @@ body.admin-bar header.site-header {
 
 
 <style>
+#how-scorecard .fps-tier { margin: 0; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; line-height: 1.2; }
+#how-scorecard .fps-tier-free { background: #3A8EC5; color: #fff; }
+#how-scorecard .fps-tier-paid { background: #3D3D3D; color: #fff; }
 @media (min-width: 901px) {
   #how-scorecard .fps-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  #how-scorecard .fps-tier-free { grid-column: 1 / 5; grid-row: 1; }
+  #how-scorecard .fps-tier-paid { grid-column: 5; grid-row: 1; }
+  #how-scorecard .fps-steps > .fps-step:nth-of-type(1) { grid-column: 1; grid-row: 2; }
+  #how-scorecard .fps-steps > .fps-step:nth-of-type(2) { grid-column: 2; grid-row: 2; }
+  #how-scorecard .fps-steps > .fps-step:nth-of-type(3) { grid-column: 3; grid-row: 2; }
+  #how-scorecard .fps-steps > .fps-step:nth-of-type(4) { grid-column: 4; grid-row: 2; }
+  #how-scorecard .fps-steps > .fps-step:nth-of-type(5) { grid-column: 5; grid-row: 2; }
 }
 </style>
 <main class="fps-page" id="how-scorecard">
@@ -947,10 +957,12 @@ body.admin-bar header.site-header {
   <p><a class="fps-btn" href="../scorecard/index.html">Take the Seller Scorecard</a></p>
   <h2 id="how-scorecard-steps">How it works</h2>
   <div class="fps-steps" id="practice-assessment">
+    <p class="fps-tier fps-tier-free">Free</p>
     <article class="fps-step"><h3>Seller Scorecard</h3><p>Answer questions about your goal and your practice. See your first scores.</p></article>
     <article class="fps-step"><h3>Initial actions</h3><p>See your top gaps, ranked for your goal.</p></article>
     <article class="fps-step"><h3>Advisor call</h3><p>Book a free call. We answer the remaining questions with you and complete your score.</p></article>
     <article class="fps-step"><h3>Action plan</h3><p>Get a starting plan to close your gaps.</p></article>
+    <p class="fps-tier fps-tier-paid">Paid</p>
     <article class="fps-step"><h3>Ongoing advisory</h3><p>Meet monthly, then quarterly, to keep the plan moving. Ready to sell? We start with a Practice Value Check. Not ready yet? We set a Target Value Check to build toward.</p></article>
   </div>
 </main>
