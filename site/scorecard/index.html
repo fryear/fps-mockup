@@ -881,7 +881,99 @@ body.admin-bar header.site-header {
 }
 
 </style>
-<link rel="stylesheet" href="https://fonts.bunny.net/css?family=Roboto"><link rel="stylesheet" href="https://fonts.bunny.net/css?family=Roboto:bold"><link rel="stylesheet" href="https://fonts.bunny.net/css?family=Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif"><link rel="stylesheet" href="https://fonts.bunny.net/css?family=Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif:bold"><link rel="stylesheet" href="../assets/preview.css"><link rel="stylesheet" href="../assets/fonts/fallback.css"><link rel="stylesheet" href="../assets/review.css"></head>
+<link rel="stylesheet" href="https://fonts.bunny.net/css?family=Roboto"><link rel="stylesheet" href="https://fonts.bunny.net/css?family=Roboto:bold"><link rel="stylesheet" href="https://fonts.bunny.net/css?family=Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif"><link rel="stylesheet" href="https://fonts.bunny.net/css?family=Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif:bold"><link rel="stylesheet" href="../assets/preview.css"><style>
+@media print {
+  @page { margin: 0.75in 0.6in 0.6in; }
+  body.scorecard-page header.site-header,
+  body.scorecard-page .site-navigation-dropdown,
+  body.scorecard-page .fps-preview-banner,
+  body.scorecard-page .fps-review-btn,
+  body.scorecard-page .fps-review-panel,
+  body.scorecard-page .ask-fps,
+  body.scorecard-page .fps-live-progress,
+  body.scorecard-page .no-print,
+  body.scorecard-page .fps-footer-sellers,
+  body.scorecard-page .fps-footer-buyers,
+  body.scorecard-page #result-link,
+  body.scorecard-page #result-copy.fps-print-omit,
+  body.scorecard-page .score-result .privacy-note,
+  body.scorecard-page #free-vs-paid {
+    display: none !important;
+  }
+  body.scorecard-page .fps-global-footer {
+    break-before: page;
+    page-break-before: always;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  body.scorecard-page .window-card {
+    break-before: page;
+    page-break-before: always;
+    break-after: avoid;
+    page-break-after: avoid;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  body.scorecard-page .disclosure {
+    break-before: avoid;
+    page-break-before: avoid;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  body.scorecard-page .fps-advisory-close {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  body.scorecard-page .fps-advisory-close a::after { content: none !important; }
+  body.scorecard-page .fps-footer-main { padding: 12px 0 6px !important; gap: 14px !important; }
+  body.scorecard-page .fps-footer-about p { font-size: 11px !important; line-height: 1.35 !important; margin-bottom: 6px !important; }
+  body.scorecard-page .fps-footer-phone { font-size: 13px !important; margin-bottom: 2px !important; }
+  body.scorecard-page .fps-footer-bottom { padding: 8px 0 !important; }
+  body.scorecard-page #fps-napb-badge {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    padding: 8px 8px 4px !important;
+    margin-top: 4px !important;
+  }
+  body.scorecard-page #fps-napb-badge img { height: 36px !important; padding: 4px 8px !important; }
+  body.scorecard-page #fps-napb-badge .fps-pvsg { margin-top: 4px !important; }
+  body.scorecard-page .fps-page > .fps-score {
+    display: flex !important;
+    flex-direction: column;
+  }
+  body.scorecard-page main.fps-page.fps-score {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  body.scorecard-page .fps-score-side {
+    display: block !important;
+    order: -1 !important;
+  }
+  body.scorecard-page .fps-score .score-panel { order: 0 !important; }
+  body.scorecard-page .fps-score-side,
+  body.scorecard-page .fps-score-sticky,
+  body.scorecard-page .score-panel {
+    position: static !important;
+    top: auto !important;
+    height: auto !important;
+    align-self: auto !important;
+  }
+  body.scorecard-page .action-card,
+  body.scorecard-page .action-card dl,
+  body.scorecard-page .action-card dl div {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  body.scorecard-page h1,
+  body.scorecard-page h2,
+  body.scorecard-page h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+</style><link rel="stylesheet" href="../assets/fonts/fallback.css"><link rel="stylesheet" href="../assets/review.css"></head>
 <body class="scorecard-page home wp-singular page-template-default page page-id-13 wp-custom-logo wp-embed-responsive wp-theme-hello-elementor hello-elementor-default elementor-default elementor-kit-5 elementor-page elementor-page-13">
 <div class="fps-preview-banner">Preview mockup, not the live site. Figures and new offers are proposed. <span class="wip wip-gap" id="wip-355" data-type="gap" data-owner="Andrew" data-item="Preview banner" data-decision="The banner still says forms are not sent, but forms can post to a sheet. Keep this line?">Forms are not sent</span>. <a href="../review/">Review mode</a></div>
 
@@ -1112,19 +1204,6 @@ body.admin-bar header.site-header {
             <h3>Estimated time to ready</h3>
             <p id="readiness-copy">Estimated time to ready appears when an answer opens an action. It is a planning estimate, not a promise.</p>
           </article>
-          <article class="snapshot-card" id="market-snapshot">
-            <div class="eyebrow">Planned</div>
-            <h2><span class="wip wip-gap" id="wip-357" data-type="gap" data-owner="Andrew" data-item="Market snapshot" data-decision="When does the local market snapshot stop being coming soon?">Local market snapshot (coming soon)</span></h2>
-            <p>These five free public sources are the ones a later version could use. This mockup does not pull them in, and it shows no market numbers.</p>
-            <ol class="source-list">
-              <li><strong>NPPES NPI Registry (CMS).</strong> <span id="src-nppes">Nearby dentists and specialists.</span></li>
-              <li><strong>Census American Community Survey.</strong> Local population, age and income.</li>
-              <li><strong>Census County Business Patterns.</strong> <span id="src-cbp">Number and size of dental offices.</span></li>
-              <li><strong>BLS Occupational Wages (OEWS).</strong> <span id="src-oews">Local pay for hygienists, assistants and dentists.</span></li>
-              <li><strong>BLS Quarterly Census of Employment and Wages (QCEW).</strong> <span id="src-qcew">Local dental job and wage trends.</span></li>
-            </ol>
-            <p id="zip-note" class="small">This page does not look up or send the zip code.</p>
-          </article>
           <article class="compare-card" id="free-vs-paid">
             <div class="eyebrow">Free vs. paid</div>
             <h2>Use the free result. Go further only if you want to.</h2>
@@ -1140,8 +1219,6 @@ body.admin-bar header.site-header {
                 </ul>
               </div>
               <div>
-                <span class="price-label">Q1 pilot</span>
-                <div class="price"><span class="wip" id="wip-358" data-type="decision" data-owner="Andrew" data-item="Practice Assessment price" data-decision="Q1 pilot: do not show a public price. Confirm later.">Pilot, by conversation</span></div>
                 <h3>Practice Assessment</h3>
                 <ul>
                   <li>A readiness report with ranked gaps</li>
@@ -1152,35 +1229,14 @@ body.admin-bar header.site-header {
             </div>
             <div class="actions compare-actions">
               <a class="button" href="https://calendar.app.google/nm1B6wUECfpZQ2C9A" target="_blank" rel="noopener">Book a free 20-minute call</a>
-              <a class="button button-outline" href="#results-email">Email me my Seller Scorecard</a>
             </div>
-            <p class="fps-book-note">Pick a time that works. Times shown in your time zone. When you click Book, your Scorecard answers and contact details are sent to Frye Practice Sales. This page then asks the rest of the questions. Please use the same email on the booking page.</p>
-            <p><a class="fps-book-alt" href="../contact/?topic=Advisory#contact-form">Prefer we reach out? Send a message</a></p>
-            <form id="results-email" data-fps-sheet="scorecard" data-thanks="results-email-thanks" action="#" method="post" hidden>
-              <h3>Email me my Seller Scorecard</h3>
-              <p>Your name, email, and cell phone are required. The other fields are optional.</p>
-              <p class="fps-hp" aria-hidden="true"><label>Company website<br><input name="company" tabindex="-1" autocomplete="off"></label></p>
-              <p><label for="results-name">Name<br><input id="results-name" name="name" autocomplete="name" placeholder="Your name" required></label></p>
-              <p><label for="results-email-input">Email<br><input id="results-email-input" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label></p>
-              <p><label for="results-phone">Phone<br><input id="results-phone" name="phone" type="tel" autocomplete="tel" placeholder="Cell phone" required></label></p>
-              <p><label for="results-practice">Practice<br><input id="results-practice" name="practice" placeholder="Optional"></label></p>
-              <p><label for="results-state">State<br><select id="results-state" name="state"><option value="">Choose one</option><option value="Alabama">Alabama</option><option value="Alaska">Alaska</option><option value="Arizona">Arizona</option><option value="Arkansas">Arkansas</option><option value="California">California</option><option value="Colorado">Colorado</option><option value="Connecticut">Connecticut</option><option value="Delaware">Delaware</option><option value="District of Columbia">District of Columbia</option><option value="Florida">Florida</option><option value="Georgia">Georgia</option><option value="Hawaii">Hawaii</option><option value="Idaho">Idaho</option><option value="Illinois">Illinois</option><option value="Indiana">Indiana</option><option value="Iowa">Iowa</option><option value="Kansas">Kansas</option><option value="Kentucky">Kentucky</option><option value="Louisiana">Louisiana</option><option value="Maine">Maine</option><option value="Maryland">Maryland</option><option value="Massachusetts">Massachusetts</option><option value="Michigan">Michigan</option><option value="Minnesota">Minnesota</option><option value="Mississippi">Mississippi</option><option value="Missouri">Missouri</option><option value="Montana">Montana</option><option value="Nebraska">Nebraska</option><option value="Nevada">Nevada</option><option value="New Hampshire">New Hampshire</option><option value="New Jersey">New Jersey</option><option value="New Mexico">New Mexico</option><option value="New York">New York</option><option value="North Carolina">North Carolina</option><option value="North Dakota">North Dakota</option><option value="Ohio">Ohio</option><option value="Oklahoma">Oklahoma</option><option value="Oregon">Oregon</option><option value="Pennsylvania">Pennsylvania</option><option value="Rhode Island">Rhode Island</option><option value="South Carolina">South Carolina</option><option value="South Dakota">South Dakota</option><option value="Tennessee">Tennessee</option><option value="Texas">Texas</option><option value="Utah">Utah</option><option value="Vermont">Vermont</option><option value="Virginia">Virginia</option><option value="Washington">Washington</option><option value="West Virginia">West Virginia</option><option value="Wisconsin">Wisconsin</option><option value="Wyoming">Wyoming</option></select></label></p>
-              <p><label for="results-county">County<br><input id="results-county" name="county" placeholder="e.g. Orange, San Diego, Riverside, Maricopa"></label></p>
-              <p><label for="results-years">Years to sale<br><select id="results-years" name="years"><option value="">Choose one</option><option>Less than 1 year</option><option>1-2 years</option><option>3-5 years</option><option>5+ years</option><option>Not sure</option></select></label></p>
-              <p><button class="button" type="submit">Email me my Seller Scorecard</button></p>
-              <p class="fps-privacy">Your details go to Frye Practice Sales and Frye Practice Advisory. We don't sell or share them.</p>
-            </form>
-            <p id="results-email-thanks" class="fps-thanks" hidden>Thanks. We have your results note.</p>
-            <p class="form-note">The <a href="../sell-ready-advisory/#practice-assessment">Practice Assessment</a> is the paid next step. Andy does one review. For this pilot, the price is <span class="wip" id="wip-359" data-type="decision" data-owner="Andrew" data-item="Practice Assessment price" data-decision="Q1 pilot: do not show a public price. Confirm later.">Pilot, by conversation</span>. You get a readiness report with ranked gaps and a buyer-ready document checklist. This is not a valuation and not legal or financial advice. Karl's practice valuation is the brokerage valuation (Frye Transition Process step 2). This Assessment is not a second valuation. <a href="https://calendar.app.google/nm1B6wUECfpZQ2C9A" target="_blank" rel="noopener">Book a free 20-minute call</a>.</p>
-            <div class="fps-org-split"><article><h3>Frye Practice Sales</h3><p>Ready to sell now? FP Sales lists and sells your practice.</p></article><article><h3>Frye Practice Advisory</h3><p>Not ready to sell yet, or looking to optimize your future sale? FP Advisory helps sellers increase their practice value.</p></article></div>
-            <p class="form-note">Book a free 20-minute call opens scheduling in a new tab and sends your Scorecard. This page then asks the rest of the questions. Finishing them updates the same record. It does not send an email. Email me my Seller Scorecard stays on this page.</p>
           </article></div>
         </div>
       </div>
       <div class="fps-score-side"><div id="fps-live-progress" class="fps-live-progress" aria-live="polite"><div class="fps-live-top"><span id="fps-live-count">0 of 11 answered</span><span id="fps-live-score">Free score <strong>—</strong></span><span id="fps-live-ready"></span></div><div class="fps-live-track" aria-hidden="true"><span id="fps-live-bar"></span></div></div><aside class="score-panel" aria-live="polite"><div class="fps-score-sticky">
         <div class="progress-text" id="progress-text">0 of 11 answered</div>
         <div class="score-ring" id="score-ring" role="img" aria-label="Free score not started"><div class="score-value"><strong id="score-value">—</strong><span id="score-label">Readiness to sell</span></div></div><p id="score-readiness" class="score-readiness"></p><p id="score-stage-note" class="score-stage-note" hidden>Your full score adds AI, online visibility, and technology.</p>
-      </div></aside></div></div><div class="disclosure"><strong>Important:</strong> This is a short educational self-check, not a valuation, quality-of-earnings review, or prediction of buyer interest. The scoring and recommendations are proposed for this mockup. A proper assessment requires financial and operational diligence. If a range appears, it is orientation only, based on FPS's published Arizona guide.</div</main><footer id="site-footer" class="site-footer dynamic-footer footer-has-copyright">
+      </div></aside></div></div><div class="disclosure"><strong>Important:</strong> This is a short educational self-check, not a valuation, quality-of-earnings review, or prediction of buyer interest. The scoring and recommendations are proposed for this mockup. A proper assessment requires financial and operational diligence. If a range appears, it is orientation only, based on FPS's published Arizona guide.</div><article class="compare-card fps-advisory-close"><h2>Need help getting ready? Frye Practice Advisory can help.</h2><p>Your score shows where buyers will look first. Frye Practice Advisory (FPA) works with sellers to close these gaps before going to market. FPA is separate from Frye Practice Sales and has its own agreement.</p><p>Next step: <a href="https://calendar.app.google/nm1B6wUECfpZQ2C9A" target="_blank" rel="noopener">book a free 20-minute call</a> with a Frye Practice Advisor. We'll review your score, agree on the top 2–3 fixes, and tell you if paid advisory makes sense for you. There's no obligation.</p></article></main><footer id="site-footer" class="site-footer dynamic-footer footer-has-copyright">
 	<div class="footer-inner">
 		<div class="site-branding show-logo">
 							<div class="site-logo show">
@@ -1225,7 +1281,7 @@ body.admin-bar header.site-header {
 <a href="tel:4805996958" class="fps-footer-phone">480-599-6958</a>
 <a href="mailto:karl@fryepracticesales.com" class="fps-footer-email">karl@fryepracticesales.com</a>
 </div>
-<div class="fps-footer-col">
+<div class="fps-footer-col fps-footer-sellers">
 <h4>For Sellers</h4>
 <ul>
 <li><a href="../sellers/index.html">Selling Your Practice</a></li>
@@ -1235,7 +1291,7 @@ body.admin-bar header.site-header {
 <li><a href="../faq/index.html">FAQ</a></li>
 <li class="fps-footer-extras-item"><a href="../listings/index.html">Current Listings</a></li><li class="fps-footer-extras-item"><a href="../markets/index.html">Markets We Serve</a></li><li class="fps-footer-extras-item"><a href="../arizona-dental-broker/index.html">Arizona</a></li><li class="fps-footer-extras-item"><a href="../california-dental-broker/index.html">California</a></li></ul>
 </div>
-<div class="fps-footer-col">
+<div class="fps-footer-col fps-footer-buyers">
 <h4>For Buyers</h4>
 <ul>
 <li><a href="../buyers/index.html">Buying a Practice</a></li>

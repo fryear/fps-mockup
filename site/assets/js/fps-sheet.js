@@ -10,6 +10,7 @@
   ];
 
   function fieldValue(form, name) {
+    if (!form) return '';
     var el = form.elements[name];
     if (!el) return '';
     return String(el.value || '').trim();
@@ -170,9 +171,8 @@
 
   // "Book a free 20-minute call" on the Scorecard saves the Scorecard first (the link still opens normally).
   function onBookClick() {
-    var form = document.getElementById('results-email');
-    if (!form || !gateOk()) return;
-    var payload = scorecardPayload(form);
+    if (!gateOk()) return;
+    var payload = scorecardPayload(document.getElementById('results-email'));
     payload.action = 'book';
     send(payload);
   }
@@ -184,7 +184,7 @@
     var form = document.getElementById('results-email');
     var card = document.getElementById('scorecard');
     var resumed = card && card.dataset.resume === '1';
-    if (!form || (!gateOk() && !resumed)) return;
+    if (!gateOk() && !resumed) return;
     var payload = scorecardPayload(form);
     payload.action = 'update';
     send(payload);
@@ -194,8 +194,8 @@
     document.querySelectorAll('form[data-fps-sheet]').forEach(function (form) {
       form.addEventListener('submit', onSubmit);
     });
-    if (document.getElementById('results-email')) {
-      document.querySelectorAll('#results a[href^="https://calendar.app.google/"]').forEach(function (a) {
+    if (document.getElementById('scorecard')) {
+      document.querySelectorAll('#results a[href^="https://calendar.app.google/"], .fps-advisory-close a[href^="https://calendar.app.google/"]').forEach(function (a) {
         a.addEventListener('click', onBookClick);
       });
     }
