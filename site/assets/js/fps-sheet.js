@@ -195,7 +195,7 @@
       form.addEventListener('submit', onSubmit);
     });
     if (document.getElementById('scorecard')) {
-      document.querySelectorAll('#results a[href^="https://calendar.app.google/"]').forEach(function (a) {
+      document.querySelectorAll('#results a[href^="https://calendar.app.google/"], .fps-advisory-close a[href^="https://calendar.app.google/"]').forEach(function (a) {
         a.addEventListener('click', onBookClick);
       });
     }

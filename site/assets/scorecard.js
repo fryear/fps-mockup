@@ -860,7 +860,7 @@ if (scorecard) {
   const printButton = document.querySelector('#print-scorecard');
   if (printButton) printButton.addEventListener('click', () => window.print());
 
-  document.querySelectorAll('#results a[href^="https://calendar.app.google/"]').forEach((link) => {
+  document.querySelectorAll('#results a[href^="https://calendar.app.google/"], .fps-advisory-close a[href^="https://calendar.app.google/"]').forEach((link) => {
     link.addEventListener('click', () => {
       openFollowup();
       render();
