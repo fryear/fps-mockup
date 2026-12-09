@@ -583,19 +583,60 @@ if (scorecard) {
     const answers = {};
     PREP_QUESTIONS.forEach((name) => {
       const checked = scorecard.querySelector(`input[name="${name}"]:checked`);
-      if (checked) answers[name] = { value: checked.value, label: selectedLabel(name) };
+      if (checked) answers[name] = { id: checked.id, value: checked.value, label: selectedLabel(name) };
     });
     const software = document.getElementById('practice-software');
     const other = document.getElementById('practice-software-other');
+    const kind = document.getElementById('practice-kind');
+    const kindOther = document.getElementById('practice-kind-other');
     return {
       answers,
       software: software ? software.value : '',
       softwareOther: other ? other.value : '',
+      kind: kind ? kind.value : '',
+      kindOther: kindOther ? kindOther.value : '',
     };
   }
 
   function persistPrep() {
-    try { sessionStorage.setItem(PREP_STORE, JSON.stringify(readPrepState())); } catch (e) {}
+    const state = readPrepState();
+    let previous = null;
+    try { previous = JSON.parse(sessionStorage.getItem(PREP_STORE) || 'null'); } catch (e) { previous = null; }
+    if (previous && previous.software && !state.software) {
+      const select = document.getElementById('practice-software');
+      const offered = select && [...select.options].some((option) => option.value === previous.software);
+      if (!offered) {
+        state.software = previous.software;
+        if (!state.softwareOther) state.softwareOther = previous.softwareOther || '';
+        if (!state.kind) state.kind = previous.kind || '';
+        if (!state.kindOther) state.kindOther = previous.kindOther || '';
+      }
+    }
+    try { sessionStorage.setItem(PREP_STORE, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function restorePrepRadio(name, saved) {
+    if (!saved) return null;
+    if (saved.id) {
+      const byId = document.getElementById(saved.id);
+      if (byId && byId.name === name) return byId;
+    }
+    if (saved.label) {
+      const radios = scorecard.querySelectorAll(`input[name="${name}"]`);
+      for (let i = 0; i < radios.length; i += 1) {
+        const label = scorecard.querySelector(`label[for="${radios[i].id}"]`);
+        if (label && label.textContent.trim() === saved.label) return radios[i];
+      }
+    }
+    if (saved.value === undefined || saved.value === null || saved.value === '') return null;
+    const matches = [...scorecard.querySelectorAll(`input[name="${name}"]`)].filter((radio) => radio.value === String(saved.value));
+    return matches.length === 1 ? matches[0] : null;
+  }
+
+  function kindForSoftware(name) {
+    const hits = Object.keys(SOFTWARE_LISTS).filter((key) => SOFTWARE_LISTS[key].indexOf(name) !== -1);
+    if (hits.length !== 1) return '';
+    return hits[0] === 'dental' ? 'general-dentistry' : hits[0];
   }
 
   function restorePrep() {
@@ -605,22 +646,35 @@ if (scorecard) {
     const answers = data.answers || {};
     let restored = false;
     Object.keys(answers).forEach((name) => {
-      const saved = answers[name];
-      const value = saved && saved.value;
-      if (!value) return;
-      const input = scorecard.querySelector(`input[name="${name}"][value="${value}"]`);
+      const input = restorePrepRadio(name, answers[name]);
       if (input) {
         input.checked = true;
         restored = true;
       }
     });
+    const kindSelect = document.getElementById('practice-kind');
+    if (kindSelect && !data.kind && data.software && data.software !== 'Other') {
+      const inferred = kindForSoftware(data.software);
+      if (inferred) data.kind = inferred;
+    }
+    const kindOther = document.getElementById('practice-kind-other');
+    if (kindSelect && data.kind) {
+      kindSelect.value = data.kind;
+      restored = true;
+    }
+    if (kindOther && data.kindOther) kindOther.value = data.kindOther;
+    applyPracticeKind(practiceKind());
     const software = document.getElementById('practice-software');
     const other = document.getElementById('practice-software-other');
-    if (software && data.software) {
+    if (software && data.software && [...software.options].some((option) => option.value === data.software)) {
       software.value = data.software;
       restored = true;
     }
-    if (other && data.softwareOther) other.value = data.softwareOther;
+    if (other && data.softwareOther) {
+      other.value = data.softwareOther;
+      restored = true;
+    }
+    if (software && other) other.hidden = practiceKind() === 'other' ? false : (software.hidden || software.value !== 'Other');
     if (restored) openFollowup();
   }
 
