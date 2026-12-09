@@ -883,7 +883,34 @@ body.admin-bar header.site-header {
 </style>
 <link rel="stylesheet" href="https://fonts.bunny.net/css?family=Roboto"><link rel="stylesheet" href="https://fonts.bunny.net/css?family=Roboto:bold"><link rel="stylesheet" href="https://fonts.bunny.net/css?family=Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif"><link rel="stylesheet" href="https://fonts.bunny.net/css?family=Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif:bold"><link rel="stylesheet" href="../assets/preview.css"><style>
 #call-prep-heading { scroll-margin-top: 88px; }
+@media (max-width: 900px) {
+  #call-prep-heading { scroll-margin-top: 200px; }
+}
 #call-prep-heading:focus { outline: 2px solid #3A8EC5; outline-offset: 4px; }
+#call-prep .fps-call-alert {
+  background: #FFF4E0;
+  border-left: 6px solid #E8590C;
+  border-radius: 8px;
+  padding: 16px 16px 14px 18px;
+  margin: 0 0 16px;
+  animation: fps-call-alert-in 1.2s ease;
+}
+#call-prep .fps-call-alert h2 {
+  margin: 0 0 8px;
+  color: #9A3412;
+}
+#call-prep .fps-call-alert p {
+  margin: 0 0 8px;
+  color: #7C2D12;
+}
+#call-prep .fps-call-alert p:last-child { margin-bottom: 0; font-weight: 700; }
+@keyframes fps-call-alert-in {
+  0% { background: #FFE0B8; box-shadow: 0 0 0 4px rgba(232, 89, 12, 0.35); }
+  100% { background: #FFF4E0; box-shadow: 0 0 0 0 rgba(232, 89, 12, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #call-prep .fps-call-alert { animation: none; }
+}
 #call-prep .fps-call-actions { display: flex; flex-direction: column; align-items: stretch; gap: 12px; margin: 12px 0 4px; }
 #call-prep .fps-call-actions .button,
 #call-prep-done .button { width: 100%; min-height: 48px; }
@@ -934,6 +961,16 @@ body.admin-bar header.site-header {
     page-break-inside: avoid;
   }
   body.scorecard-page .fps-call-prep-print.is-ready { display: block !important; }
+  body.scorecard-page #call-prep .fps-call-alert {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    animation: none !important;
+    padding: 0 !important;
+    margin: 0 0 8px !important;
+  }
+  body.scorecard-page #call-prep .fps-call-alert h2,
+  body.scorecard-page #call-prep .fps-call-alert p { color: inherit !important; }
   body.scorecard-page .fps-advisory-close a::after { content: none !important; }
   body.scorecard-page .fps-footer-main { padding: 12px 0 6px !important; gap: 14px !important; }
   body.scorecard-page .fps-footer-about p { font-size: 11px !important; line-height: 1.35 !important; margin-bottom: 6px !important; }
@@ -1114,9 +1151,11 @@ body.admin-bar header.site-header {
           <fieldset class="question-card"><div class="question-head"><span class="q-number">10</span><h2 id="q10-heading">Have you compared private-sale, DSO affiliation, and recap options?</h2></div><div class="options"><div class="option"><input type="radio" id="q9a" name="q9" value="2"><label for="q9a">Yes, with clear criteria</label></div><div class="option"><input type="radio" id="q9b" name="q9" value="1"><label for="q9b">Initial exploration only</label></div><div class="option"><input type="radio" id="q9c" name="q9" value="0"><label for="q9c">Not yet</label></div></div></fieldset>
           <fieldset class="question-card"><div class="question-head"><span class="q-number">11</span><h2>Do you have a written transition plan and a target timeline?</h2></div><div class="options"><div class="option"><input type="radio" id="q10a" name="q10" value="2"><label for="q10a">Yes, both are defined</label></div><div class="option"><input type="radio" id="q10b" name="q10" value="1"><label for="q10b">Timeline, but limited plan</label></div><div class="option"><input type="radio" id="q10c" name="q10" value="0"><label for="q10c">Neither is defined</label></div></div></fieldset>
           <div id="call-prep" hidden>
+            <div class="fps-call-alert">
             <h2 id="call-prep-heading" tabindex="-1">Before your call: 8 quick questions</h2>
             <p>These take about 2 minutes. Your answers let your advisor prepare, so your free 20-minute call is spent on your practice, not on basic questions.</p>
             <p id="call-prep-progress" class="small">0 of 8 answered</p>
+            </div>
           <fieldset class="question-card" id="ai-visibility">
             <div class="eyebrow">Sixth area</div>
             <h2>AI and online visibility</h2>
