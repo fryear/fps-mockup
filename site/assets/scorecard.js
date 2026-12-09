@@ -36,6 +36,9 @@ const QUESTION_AREA = {
   q14: 'technology', q15: 'technology', q17: 'technology', q18: 'technology', q19: 'technology',
 };
 const FOLLOW_KEY = 'fpsScorecardFollowup';
+const PREP_STORE = 'fpsScorecardPrepAnswers';
+const PREP_QUESTIONS = ['q11', 'q12', 'q13', 'q14', 'q15', 'q17', 'q18', 'q19'];
+const BOOK_URL = 'https://calendar.app.google/nm1B6wUECfpZQ2C9A';
 const ACTION_DEFS = {
   q1: { area: 'financial', order: 1, title: 'Get three years of statements and tax returns, and reconcile collections.', who: 'CPA', doneWhen: 'Three years of statements and returns are in one place, and collections reconcile.', windowLabel: '30–60 days', estimate: 'about 1–2 months', days: 60 },
   q2: { area: 'financial', order: 2, title: 'List owner and one-time expenses with receipts, and include market pay for a replacement clinician.', who: 'Owner + CPA', doneWhen: 'Owner and one-time costs are listed with receipts, including market replacement-clinician pay.', windowLabel: '2–4 weeks', estimate: 'about 2–4 weeks', days: 28 },
@@ -569,6 +572,157 @@ if (scorecard) {
     if (prep) prep.hidden = false;
   }
 
+  function prepQuestionLabel(name) {
+    const input = scorecard.querySelector(`input[name="${name}"]`);
+    const card = input && input.closest('.question-card');
+    const heading = card && card.querySelector('h2');
+    return heading ? heading.textContent.trim() : name;
+  }
+
+  function readPrepState() {
+    const answers = {};
+    PREP_QUESTIONS.forEach((name) => {
+      const checked = scorecard.querySelector(`input[name="${name}"]:checked`);
+      if (checked) answers[name] = { id: checked.id, value: checked.value, label: selectedLabel(name) };
+    });
+    const software = document.getElementById('practice-software');
+    const other = document.getElementById('practice-software-other');
+    const kind = document.getElementById('practice-kind');
+    const kindOther = document.getElementById('practice-kind-other');
+    return {
+      answers,
+      software: software ? software.value : '',
+      softwareOther: other ? other.value : '',
+      kind: kind ? kind.value : '',
+      kindOther: kindOther ? kindOther.value : '',
+    };
+  }
+
+  function persistPrep() {
+    const state = readPrepState();
+    let previous = null;
+    try { previous = JSON.parse(sessionStorage.getItem(PREP_STORE) || 'null'); } catch (e) { previous = null; }
+    if (previous && previous.software && !state.software) {
+      const select = document.getElementById('practice-software');
+      const offered = select && [...select.options].some((option) => option.value === previous.software);
+      if (!offered) {
+        state.software = previous.software;
+        if (!state.softwareOther) state.softwareOther = previous.softwareOther || '';
+        if (!state.kind) state.kind = previous.kind || '';
+        if (!state.kindOther) state.kindOther = previous.kindOther || '';
+      }
+    }
+    try { sessionStorage.setItem(PREP_STORE, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function restorePrepRadio(name, saved) {
+    if (!saved) return null;
+    if (saved.id) {
+      const byId = document.getElementById(saved.id);
+      if (byId && byId.name === name) return byId;
+    }
+    if (saved.label) {
+      const radios = scorecard.querySelectorAll(`input[name="${name}"]`);
+      for (let i = 0; i < radios.length; i += 1) {
+        const label = scorecard.querySelector(`label[for="${radios[i].id}"]`);
+        if (label && label.textContent.trim() === saved.label) return radios[i];
+      }
+    }
+    if (saved.value === undefined || saved.value === null || saved.value === '') return null;
+    const matches = [...scorecard.querySelectorAll(`input[name="${name}"]`)].filter((radio) => radio.value === String(saved.value));
+    return matches.length === 1 ? matches[0] : null;
+  }
+
+  function kindForSoftware(name) {
+    const hits = Object.keys(SOFTWARE_LISTS).filter((key) => SOFTWARE_LISTS[key].indexOf(name) !== -1);
+    if (hits.length !== 1) return '';
+    return hits[0] === 'dental' ? 'general-dentistry' : hits[0];
+  }
+
+  function restorePrep() {
+    let data = null;
+    try { data = JSON.parse(sessionStorage.getItem(PREP_STORE) || 'null'); } catch (e) { data = null; }
+    if (!data) return;
+    const answers = data.answers || {};
+    let restored = false;
+    Object.keys(answers).forEach((name) => {
+      const input = restorePrepRadio(name, answers[name]);
+      if (input) {
+        input.checked = true;
+        restored = true;
+      }
+    });
+    const kindSelect = document.getElementById('practice-kind');
+    if (kindSelect && !data.kind && data.software && data.software !== 'Other') {
+      const inferred = kindForSoftware(data.software);
+      if (inferred) data.kind = inferred;
+    }
+    const kindOther = document.getElementById('practice-kind-other');
+    if (kindSelect && data.kind) {
+      kindSelect.value = data.kind;
+      restored = true;
+    }
+    if (kindOther && data.kindOther) kindOther.value = data.kindOther;
+    applyPracticeKind(practiceKind());
+    const software = document.getElementById('practice-software');
+    const other = document.getElementById('practice-software-other');
+    if (software && data.software && [...software.options].some((option) => option.value === data.software)) {
+      software.value = data.software;
+      restored = true;
+    }
+    if (other && data.softwareOther) {
+      other.value = data.softwareOther;
+      restored = true;
+    }
+    if (software && other) other.hidden = practiceKind() === 'other' ? false : (software.hidden || software.value !== 'Other');
+    if (restored) openFollowup();
+  }
+
+  function updatePrepProgress() {
+    const progress = document.getElementById('call-prep-progress');
+    if (!progress) return;
+    const answered = PREP_QUESTIONS.filter((name) => scorecard.querySelector(`input[name="${name}"]:checked`)).length;
+    progress.textContent = `${answered} of 8 answered`;
+  }
+
+  function updatePrepPrint() {
+    const box = document.getElementById('call-prep-summary');
+    if (!box) return;
+    const list = box.querySelector('ul');
+    if (!list) return;
+    const items = [];
+    PREP_QUESTIONS.forEach((name) => {
+      const label = selectedLabel(name);
+      if (label) items.push(`${prepQuestionLabel(name)}: ${label}`);
+    });
+    const softwareText = softwareAnswer();
+    if (softwareText) items.push(`Main practice software: ${softwareText}`);
+    list.replaceChildren();
+    if (!items.length) {
+      box.classList.remove('is-ready');
+      return;
+    }
+    items.forEach((text) => {
+      const li = document.createElement('li');
+      li.textContent = text;
+      list.append(li);
+    });
+    box.classList.add('is-ready');
+  }
+
+  function showCallPrepDone() {
+    const done = document.getElementById('call-prep-done');
+    if (done) done.hidden = false;
+  }
+
+  function saveAndOpenCalendar() {
+    persistPrep();
+    if (window.fpsUpdateScorecard) window.fpsUpdateScorecard();
+    const opened = window.open(BOOK_URL, '_blank', 'noopener');
+    if (opened) opened.opener = null;
+    showCallPrepDone();
+  }
+
   function syncGoal(source, target) {
     if (source && target && target.value !== source.value) target.value = source.value;
   }
@@ -794,6 +948,8 @@ if (scorecard) {
     }
 
     updateLiveProgress(result, countInfo, prepOpen);
+    updatePrepProgress();
+    updatePrepPrint();
     const prep = document.querySelector('#call-prep');
     if (prep) prep.hidden = !prepOpen;
     if (prepOpen && result.complete && (gate.ok || scorecard.dataset.resume === '1') && window.fpsUpdateScorecard) {
@@ -818,6 +974,7 @@ if (scorecard) {
       if (input && input.type === 'radio' && !input.checked) input.checked = true;
     }
     render();
+    if (event.target && event.target.closest && event.target.closest('#call-prep')) persistPrep();
   }
   scorecard.addEventListener('change', onAnswer);
   scorecard.addEventListener('input', onAnswer);
@@ -847,6 +1004,9 @@ if (scorecard) {
       scorecard.reset();
       if (window.fpsNewScorecardId) window.fpsNewScorecardId();
       try { sessionStorage.removeItem(FOLLOW_KEY); } catch (e) {}
+      try { sessionStorage.removeItem(PREP_STORE); } catch (e) {}
+      const prepDone = document.getElementById('call-prep-done');
+      if (prepDone) prepDone.hidden = true;
       resumeFollow = false;
       scorecard.dataset.resume = '';
       const resumeNote = document.getElementById('scorecard-resume-note');
@@ -861,13 +1021,24 @@ if (scorecard) {
   if (printButton) printButton.addEventListener('click', () => window.print());
 
   document.querySelectorAll('#results a[href^="https://calendar.app.google/"], .fps-advisory-close a[href^="https://calendar.app.google/"]').forEach((link) => {
-    link.addEventListener('click', () => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
       openFollowup();
       render();
-      const prep = document.querySelector('#call-prep');
-      if (prep) prep.scrollIntoView({ block: 'start' });
+      const heading = document.getElementById('call-prep-heading');
+      if (heading) {
+        heading.scrollIntoView({ block: 'start' });
+        heading.focus({ preventScroll: true });
+      }
     });
   });
+
+  const prepBook = document.getElementById('call-prep-book');
+  const prepSkip = document.getElementById('call-prep-skip');
+  const prepPrint = document.getElementById('call-prep-print');
+  if (prepBook) prepBook.addEventListener('click', saveAndOpenCalendar);
+  if (prepSkip) prepSkip.addEventListener('click', saveAndOpenCalendar);
+  if (prepPrint) prepPrint.addEventListener('click', () => window.print());
 
   function applyResume(data) {
     const kindSelect = document.getElementById('practice-kind');
@@ -905,6 +1076,7 @@ if (scorecard) {
 
   const resumeData = readResume(window.location.search);
   if (resumeData) applyResume(resumeData);
+  restorePrep();
 
   render();
   if (resumeData) {
